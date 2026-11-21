@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patitas - Adopción de Mascotas</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- HEADER / NAVEGACIÓN -->
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">🐾 Patitas</a>
+      <nav>
+        <ul id="menuPrincipal" style="display: flex; align-items: center; list-style: none; gap: 1rem; flex-wrap:wrap;">
+          <li><a href="index.html" class="active">Inicio</a></li>
+          <li><a href="mascotas.html">Mascotas</a></li>
+          <li data-refugio-only hidden><a href="publicar.html">Publicar mascota</a></li>
+          <li data-session-only hidden><a id="linkPanel" href="panel-adoptante.html">Mi panel</a></li>
+          <li data-guest-only><a href="acceso.html" class="btn btn-primary" style="padding:.5rem 1rem">Iniciar sesión</a></li>
+          <li data-session-only hidden><button id="btnCerrarSesion" class="btn btn-secondary" type="button">Cerrar sesión</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <section style="text-align: center; padding: 4rem 1rem; max-width: 800px; margin: 0 auto;">
+      <h1 style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 1rem;">Encuentra un nuevo amigo</h1>
+      <p style="font-size: 1.2rem; color: #636e72; margin-bottom: 2rem;">
+        Patitas es una plataforma para facilitar la adopción de mascotas y ayudar a los refugios a encontrarles un hogar lleno de amor.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="mascotas.html" class="btn btn-primary" style="padding: 0.9rem 2rem; font-size: 1.1rem; text-decoration: none;">Ver mascotas</a>
+        <a data-refugio-only hidden href="publicar.html" class="btn" style="padding: 0.9rem 2rem; font-size: 1.1rem; text-decoration: none; background-color: #dfe6e9; color: #2d3436;">Publicar mascota</a>
+      </div>
+    </section>
+
+    <!-- SECCIÓN INFORMATIVA -->
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; max-width: 1000px; margin: 2rem auto; padding: 0 1rem;">
+      <div class="card" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🐕</div>
+        <h3>Buscar mascotas</h3>
+        <p style="color: #636e72; margin-top: 0.5rem;">Consulta las mascotas disponibles para adopción y encuentra tu compañero ideal.</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏡</div>
+        <h3>Ayudar a refugios</h3>
+        <p style="color: #636e72; margin-top: 0.5rem;">Los refugios pueden publicar mascotas fácilmente para acelerar su proceso de adopción.</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">❤️</div>
+        <h3>Adoptar</h3>
+        <p style="color: #636e72; margin-top: 0.5rem;">Inicia el proceso de adopción responsable y dale una segunda oportunidad a un animal.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p style="text-align: center; padding: 2rem; color: #636e72;">&copy; 2026 Patitas. Todos los derechos reservados.</p>
+  </footer>
+
+
+<script>
+(async function controlarMenuPorRol() {
+  try {
+    const respuesta = await fetch('/api/auth/me');
+    const datos = await respuesta.json();
+    const usuario = datos.usuario;
+    document.querySelectorAll('[data-refugio-only]').forEach(el => { el.hidden = !usuario || usuario.rol !== 'refugio'; });
+    document.querySelectorAll('[data-session-only]').forEach(el => { el.hidden = !usuario; });
+    document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = !!usuario; });
+    const panel = document.getElementById('linkPanel');
+    if (panel && usuario) panel.href = usuario.rol === 'refugio' ? 'panel-refugio.html' : 'panel-adoptante.html';
+    const salir = document.getElementById('btnCerrarSesion');
+    if (salir) salir.addEventListener('click', async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = 'acceso.html'; });
+  } catch (error) { console.error('No se pudo cargar el menú de usuario:', error); }
+})();
+</script>
+</body>
+</html>

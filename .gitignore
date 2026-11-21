@@ -1,0 +1,8 @@
+.env
+node_modules/
+uploads/
+mascotas.json
+solicitudes.json
+refugios.json
+usuarios.json.DS_Store
+.DS_Store

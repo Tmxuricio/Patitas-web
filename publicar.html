@@ -1,0 +1,1675 @@
+
+
+
+
+<!DOCTYPE html>
+
+
+
+<html lang="es">
+
+
+
+<head>
+
+
+
+    <meta charset="UTF-8">
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Patitas - Publicar Mascota</title>
+
+
+
+    <link rel="stylesheet" href="estilos.css">
+
+
+
+
+
+
+
+    <style>
+
+
+
+        .mensaje {
+
+
+
+            display: none;
+
+
+
+            padding: 12px;
+
+
+
+            border-radius: 8px;
+
+
+
+            margin-bottom: 1rem;
+
+
+
+            font-size: 0.95rem;
+
+
+
+        }
+
+
+
+
+
+
+
+        .mensaje.exito {
+
+
+
+            display: block;
+
+
+
+            background: #d4edda;
+
+
+
+            color: #155724;
+
+
+
+        }
+
+
+
+
+
+
+
+        .mensaje.error {
+
+
+
+            display: block;
+
+
+
+            background: #f8d7da;
+
+
+
+            color: #721c24;
+
+
+
+        }
+
+
+
+
+
+
+
+        .btn:disabled {
+
+
+
+            opacity: 0.6;
+
+
+
+            cursor: not-allowed;
+
+
+
+        }
+
+
+
+
+
+
+
+        .ayuda-refugio {
+
+
+
+            color: #636e72;
+
+
+
+            font-size: 0.85rem;
+
+
+
+            margin-top: 0.4rem;
+
+
+
+        }
+
+
+
+
+
+
+
+        .ayuda-refugio a {
+
+
+
+            color: var(--primary-color);
+
+
+
+            font-weight: 600;
+
+
+
+        }
+
+
+
+    </style>
+
+
+
+</head>
+
+
+
+
+
+
+
+<body>
+
+
+
+
+
+
+
+<!-- NAVEGACIÓN -->
+    <header>
+
+
+
+        <div class="nav-container">
+
+
+
+            <a href="index.html" class="logo">🐾 Patitas</a>
+
+
+
+
+
+
+
+            <nav>
+
+
+
+                <ul style="display:flex;align-items:center;list-style:none;gap:1rem;">
+
+
+
+                    <li><a href="index.html">Inicio</a></li>
+
+
+
+                    <li><a href="mascotas.html">Mascotas</a></li>
+
+
+
+                    <li>
+
+
+
+                        <a href="publicar.html" class="btn btn-primary active">
+
+
+
+                            Publicar mascota
+
+
+
+                        </a>
+
+
+
+                    </li>
+
+
+
+                    <li><a href="solicitudes.html">Ver Solicitudes</a></li>
+
+
+
+                    <li><a href="panel-refugio.html">Mi panel</a></li>
+
+
+
+                </ul>
+
+
+
+            </nav>
+
+
+
+        </div>
+
+
+
+    </header>
+
+
+
+
+
+
+
+<!-- FORMULARIO -->
+    <main>
+
+
+
+        <div class="form-container">
+
+
+
+
+
+
+
+            <h1 class="page-title" style="margin-bottom:1.5rem;">
+
+
+
+                Publicar Mascota
+
+
+
+            </h1>
+
+
+
+
+
+
+
+            <p style="text-align:center;color:#636e72;margin-bottom:1.5rem;">
+
+
+
+                Registra una mascota para que encuentre un nuevo hogar.
+
+
+
+            </p>
+
+
+
+
+
+
+
+            <form id="formPublicar">
+
+
+
+
+
+
+
+                <div class="form-group">
+
+
+
+                    <label for="nombre">Nombre de la mascota</label>
+
+
+
+                    <input
+
+
+
+                        type="text"
+
+
+
+                        id="nombre"
+
+
+
+                        minlength="2"
+                        maxlength="60"
+
+
+
+                        placeholder="Ej. Firulais"
+
+
+
+                        required
+
+
+
+                    >
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="form-group">
+
+
+
+                    <label for="especie">Especie</label>
+
+
+
+                    <select id="especie" required>
+
+
+
+                        <option value="">Seleccione una especie</option>
+
+
+
+                        <option value="Perro">Perro</option>
+
+
+
+                        <option value="Gato">Gato</option>
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="form-group">
+
+
+
+                    <label for="tamano">Tamaño</label>
+
+
+
+                    <select id="tamano" required>
+
+
+
+                        <option value="">Seleccione un tamaño</option>
+
+
+
+                        <option value="Pequeño">Pequeño</option>
+
+
+
+                        <option value="Mediano">Mediano</option>
+
+
+
+                        <option value="Grande">Grande</option>
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="form-group">
+
+
+
+                    <label for="edad">Edad</label>
+
+
+
+                    <select id="edad" required>
+
+
+
+                        <option value="">Seleccione la edad</option>
+
+
+
+                        <option value="Cachorro">Cachorro</option>
+
+
+
+                        <option value="Adulto">Adulto</option>
+
+
+
+                        <option value="Senior">Senior</option>
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="form-group">
+
+
+
+                    <div class="form-group">
+                    <label for="sexo">Sexo</label>
+                    <select id="sexo">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Macho">Macho</option>
+                        <option value="Hembra">Hembra</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edadDetalle">Edad aproximada (opcional)</label>
+                    <input type="text" id="edadDetalle" maxlength="40" placeholder="Ej. 8 meses, 2 años">
+                </div>
+
+                <div class="form-group">
+                    <label for="estadoSalud">Estado de salud</label>
+                    <select id="estadoSalud">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Saludable">Saludable</option>
+                        <option value="En tratamiento">En tratamiento</option>
+                        <option value="Condición especial">Condición especial</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="vacunacion">Vacunación</label>
+                    <select id="vacunacion">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Al día">Al día</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="No se sabe">No se sabe</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="esterilizado">Esterilización</label>
+                    <select id="esterilizado">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Sí">Sí</option>
+                        <option value="No">No</option>
+                        <option value="No se sabe">No se sabe</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="personalidad">Personalidad y comportamiento (opcional)</label>
+                    <textarea id="personalidad" rows="3" maxlength="300" placeholder="Ej. Cariñoso, juguetón, convive con otros perros..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="requisitosAdopcion">Requisitos para adoptar (opcional)</label>
+                    <textarea id="requisitosAdopcion" rows="3" maxlength="300" placeholder="Ej. Espacio seguro, seguimiento de adopción..."></textarea>
+                </div>
+
+                <label for="descripcion">Descripción</label>
+
+
+
+                    <textarea
+
+
+
+                        id="descripcion"
+
+
+
+                        minlength="5"
+                        rows="4"
+
+
+
+                        maxlength="500"
+
+
+
+                        placeholder="Cuéntanos sobre su personalidad y estado de salud..."
+
+
+
+                        required
+
+
+
+                    ></textarea>
+
+
+
+                </div>
+
+
+
+
+
+
+
+<!-- FOTOGRAFÍA DE LA MASCOTA -->
+                <div class="form-group">
+
+                    <label for="fotografia">Fotografía de la mascota</label>
+
+                    <input type="file" id="fotografia" name="fotografia" accept="image/jpeg,image/png,image/webp">
+
+                    <p class="ayuda-refugio">Formatos JPG, PNG o WEBP. Máximo 5 MB.</p>
+
+                    <img id="vistaPrevia" alt="Vista previa de la fotografía" style="display:none;width:100%;max-height:260px;object-fit:contain;background:#f5f5f7;border-radius:12px;margin-top:12px;">
+
+                </div>
+
+
+
+<!-- NUEVO SELECTOR DE REFUGIOS -->
+                <div class="form-group">
+
+
+
+                    <label for="refugioId">Refugio responsable</label>
+
+
+
+
+
+
+
+                    <select id="refugioId" required disabled>
+
+
+
+                        <option value="">Cargando refugios...</option>
+
+
+
+                    </select>
+
+
+
+
+
+
+
+                    <p class="ayuda-refugio" id="ayudaRefugio">
+
+
+
+                        Selecciona el refugio responsable de esta mascota.
+
+
+
+                    </p>
+
+
+
+                </div>
+
+
+
+
+
+
+
+<!-- MENSAJE DE RESPUESTA -->
+                <div id="mensaje" class="mensaje" role="status"></div>
+
+
+
+
+
+
+
+                <button
+
+
+
+                    type="submit"
+
+
+
+                    id="btnPublicar"
+
+
+
+                    class="btn btn-primary"
+
+
+
+                    style="width:100%;"
+
+
+
+                    disabled
+
+
+
+                >
+
+
+
+                    Publicar mascota
+
+
+
+                </button>
+
+
+
+
+
+
+
+            </form>
+
+
+
+        </div>
+
+
+
+    </main>
+
+
+
+
+
+
+
+<!-- FOOTER -->
+    <footer>
+
+
+
+        <p>
+
+
+
+            &copy; 2026 Patitas. Todos los derechos reservados.
+
+
+
+        </p>
+
+
+
+    </footer>
+
+
+
+
+
+
+
+<!-- JAVASCRIPT -->
+    <script>
+
+
+
+
+
+
+
+// ==========================================
+
+
+
+// ELEMENTOS DEL FORMULARIO
+
+
+
+// ==========================================
+
+
+
+
+
+
+
+const formulario = document.getElementById('formPublicar');
+
+
+
+const mensaje = document.getElementById('mensaje');
+
+
+
+const boton = document.getElementById('btnPublicar');
+
+
+
+const selectorRefugio = document.getElementById('refugioId');
+
+
+
+const ayudaRefugio = document.getElementById('ayudaRefugio');
+
+const selectorFotografia = document.getElementById('fotografia');
+
+const vistaPrevia = document.getElementById('vistaPrevia');
+let usuarioRefugioActual = null;
+
+
+
+let urlVistaPrevia = null;
+
+        function limpiarVistaPrevia() {
+            if (urlVistaPrevia) {
+                URL.revokeObjectURL(urlVistaPrevia);
+                urlVistaPrevia = null;
+            }
+            vistaPrevia.removeAttribute('src');
+            vistaPrevia.style.display = 'none';
+        }
+
+        selectorFotografia.addEventListener('change', () => {
+            const archivo = selectorFotografia.files[0];
+            limpiarVistaPrevia();
+
+            if (!archivo) return;
+
+            const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+            const tamanoMaximo = 5 * 1024 * 1024;
+
+            if (!tiposPermitidos.includes(archivo.type)) {
+                mostrarMensaje('El formato no es válido. Selecciona JPG, PNG o WEBP.', 'error');
+                selectorFotografia.value = '';
+                return;
+            }
+
+            if (archivo.size > tamanoMaximo) {
+                mostrarMensaje('La fotografía no debe superar los 5 MB.', 'error');
+                selectorFotografia.value = '';
+                return;
+            }
+
+            urlVistaPrevia = URL.createObjectURL(archivo);
+            vistaPrevia.src = urlVistaPrevia;
+            vistaPrevia.style.display = 'block';
+            mensaje.className = 'mensaje';
+            mensaje.textContent = '';
+        });
+
+
+
+
+
+// ==========================================
+
+
+
+// MOSTRAR MENSAJES
+
+
+
+// ==========================================
+
+
+
+
+
+
+
+        function mostrarMensaje(texto, tipo) {
+
+
+
+            mensaje.textContent = texto;
+
+
+
+            mensaje.className = 'mensaje ' + tipo;
+
+
+
+        }
+
+
+
+
+
+
+
+// ==========================================
+
+
+
+// CARGAR REFUGIOS DESDE EL SERVIDOR
+
+
+
+// ==========================================
+
+
+
+
+
+
+
+async function cargarRefugios() {
+
+
+
+
+
+
+
+            try {
+
+
+
+
+
+
+
+const sesionResp = await fetch('/api/auth/me');
+                const sesionData = await sesionResp.json();
+                usuarioRefugioActual = sesionData.usuario;
+                if (!usuarioRefugioActual || usuarioRefugioActual.rol !== 'refugio') {
+                    window.location.href = 'acceso.html?rol=refugio';
+                    return;
+                }
+
+                const respuesta = await fetch('/api/refugios');
+
+
+
+
+
+
+
+                if (!respuesta.ok) {
+
+
+
+                    throw new Error('No se pudieron consultar los refugios.');
+
+
+
+                }
+
+
+
+
+
+
+
+const refugios = (await respuesta.json()).filter(r => String(r.id) === String(usuarioRefugioActual.refugioId));
+
+
+
+
+
+
+
+                selectorRefugio.innerHTML = '';
+
+
+
+
+
+
+
+const opcionInicial = document.createElement('option');
+
+
+
+                opcionInicial.value = '';
+
+
+
+                opcionInicial.textContent = 'Seleccione un refugio';
+
+
+
+
+
+
+
+                selectorRefugio.appendChild(opcionInicial);
+
+
+
+
+
+
+
+                if (refugios.length === 0) {
+
+
+
+
+
+
+
+                    selectorRefugio.disabled = true;
+
+
+
+                    boton.disabled = true;
+
+
+
+
+
+
+
+                    opcionInicial.textContent = 'No hay refugios registrados';
+
+
+
+
+
+
+
+                    ayudaRefugio.innerHTML =
+
+
+
+                        'No hay refugios registrados. Contacta al administrador de Patitas para dar de alta uno.';
+
+
+
+
+
+
+
+return;
+
+
+
+                }
+
+
+
+
+
+
+
+                refugios.forEach(refugio => {
+
+
+
+
+
+
+
+const opcion = document.createElement('option');
+
+
+
+
+
+
+
+                    opcion.value = refugio.id;
+
+
+
+                    opcion.textContent = refugio.nombre;
+
+
+
+
+
+
+
+                    selectorRefugio.appendChild(opcion);
+
+
+
+
+
+
+
+                });
+
+
+
+
+
+
+
+                selectorRefugio.value = usuarioRefugioActual.refugioId;
+                selectorRefugio.disabled = true;
+
+
+
+                boton.disabled = false;
+
+
+
+
+
+
+
+                ayudaRefugio.textContent =
+
+
+
+                    'La mascota se publicará en ' + usuarioRefugioActual.nombre + '.';
+
+
+
+
+
+
+
+            } catch (error) {
+
+
+
+
+
+
+
+                console.error('Error al cargar refugios:', error);
+
+
+
+
+
+
+
+                selectorRefugio.innerHTML =
+
+
+
+                    '<option value="">Error al cargar refugios</option>';
+
+
+
+
+
+
+
+                selectorRefugio.disabled = true;
+
+
+
+                boton.disabled = true;
+
+
+
+
+
+
+
+                ayudaRefugio.textContent =
+
+
+
+                    'No se pudo conectar con el servidor de refugios.';
+
+
+
+
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+
+
+// ==========================================
+
+
+
+// VALIDAR Y PUBLICAR MASCOTA
+
+
+
+// ==========================================
+
+
+
+
+
+
+
+        formulario.addEventListener('submit', async function(event) {
+
+
+
+
+
+
+
+            event.preventDefault();
+
+
+
+
+
+
+
+const nombre = document.getElementById('nombre').value.trim();
+
+
+
+const especie = document.getElementById('especie').value;
+
+
+
+const tamano = document.getElementById('tamano').value;
+
+
+
+const edad = document.getElementById('edad').value;
+
+
+
+const descripcion = document.getElementById('descripcion').value.trim();
+
+
+
+const refugioId = selectorRefugio.value;
+
+
+
+
+
+
+
+// Validar campos
+
+
+
+            if (
+
+
+
+                !nombre ||
+
+
+
+                !especie ||
+
+
+
+                !tamano ||
+
+
+
+                !edad ||
+
+
+
+                !descripcion ||
+
+
+
+                !refugioId
+
+
+
+            ) {
+
+
+
+
+
+
+
+                mostrarMensaje(
+
+
+
+                    'Por favor completa todos los campos y selecciona un refugio.',
+
+
+
+                    'error'
+
+
+
+                );
+
+
+
+
+
+
+
+return;
+
+
+
+            }
+
+
+
+
+
+
+
+            if (nombre.length < 2) {
+
+
+
+
+
+
+
+                mostrarMensaje(
+
+
+
+                    'El nombre debe tener al menos 2 caracteres.',
+
+
+
+                    'error'
+
+
+
+                );
+
+
+
+
+
+
+
+return;
+
+
+
+            }
+
+
+
+
+
+
+
+            if (descripcion.length < 5) {
+
+
+
+
+
+
+
+                mostrarMensaje(
+
+
+
+                    'La descripción debe contener al menos 5 caracteres.',
+
+
+
+                    'error'
+
+
+
+                );
+
+
+
+
+
+
+
+return;
+
+
+
+            }
+
+
+
+
+
+
+
+const archivoFoto = selectorFotografia.files[0];
+            if (archivoFoto) {
+                const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+                const tamanoMaximo = 5 * 1024 * 1024;
+                if (!tiposPermitidos.includes(archivoFoto.type) || archivoFoto.size > tamanoMaximo) {
+                    mostrarMensaje('Selecciona una fotografía JPG, PNG o WEBP de máximo 5 MB.', 'error');
+                    return;
+                }
+            }
+
+
+// Preparar información
+
+
+
+const nuevaMascota = new FormData();
+
+            nuevaMascota.append('nombre', nombre);
+
+            nuevaMascota.append('especie', especie);
+
+            nuevaMascota.append('tamano', tamano);
+
+            nuevaMascota.append('edad', edad);
+
+            nuevaMascota.append('descripcion', descripcion);
+            nuevaMascota.append('sexo', document.getElementById('sexo').value);
+            nuevaMascota.append('edadDetalle', document.getElementById('edadDetalle').value.trim());
+            nuevaMascota.append('estadoSalud', document.getElementById('estadoSalud').value);
+            nuevaMascota.append('vacunacion', document.getElementById('vacunacion').value);
+            nuevaMascota.append('esterilizado', document.getElementById('esterilizado').value);
+            nuevaMascota.append('personalidad', document.getElementById('personalidad').value.trim());
+            nuevaMascota.append('requisitosAdopcion', document.getElementById('requisitosAdopcion').value.trim());
+
+            nuevaMascota.append('refugioId', refugioId);
+
+            if (selectorFotografia.files[0]) {
+
+                nuevaMascota.append('fotografia', selectorFotografia.files[0]);
+
+            }
+
+
+
+
+
+
+
+            boton.disabled = true;
+
+
+
+            boton.textContent = 'Publicando...';
+
+
+
+            mensaje.className = 'mensaje';
+
+
+
+
+
+
+
+            try {
+
+
+
+
+
+
+
+const respuesta = await fetch('/api/mascotas', {
+
+
+
+
+
+
+
+                    method: 'POST',
+
+
+
+
+
+
+
+                    body: nuevaMascota
+
+
+
+
+
+
+
+                });
+
+
+
+
+
+
+
+const resultado = await respuesta.json();
+
+
+
+
+
+
+
+                if (!respuesta.ok) {
+
+
+
+
+
+
+
+                    throw new Error(
+
+
+
+                        resultado.error || 'No se pudo publicar la mascota.'
+
+
+
+                    );
+
+
+
+
+
+
+
+                }
+
+
+
+
+
+
+
+                mostrarMensaje(
+
+
+
+                    '¡Mascota publicada correctamente y asociada al refugio!',
+
+
+
+                    'exito'
+
+
+
+                );
+
+
+
+
+
+
+
+                formulario.reset();
+
+
+
+
+
+
+
+                setTimeout(() => {
+
+
+
+                    window.location.href = 'mascotas.html';
+
+
+
+                }, 1500);
+
+
+
+
+
+
+
+            } catch (error) {
+
+
+
+
+
+
+
+                console.error('Error al publicar:', error);
+
+
+
+
+
+
+
+                mostrarMensaje(
+
+
+
+                    error.message || 'No se pudo conectar con el servidor.',
+
+
+
+                    'error'
+
+
+
+                );
+
+
+
+
+
+
+
+                boton.disabled = false;
+
+
+
+                boton.textContent = 'Publicar mascota';
+
+
+
+
+
+
+
+            }
+
+
+
+
+
+
+
+        });
+
+
+
+
+
+
+
+// ==========================================
+
+
+
+// INICIAR PÁGINA
+
+
+
+// ==========================================
+
+
+
+
+
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+
+
+            cargarRefugios();
+
+
+
+        });
+
+
+
+
+
+
+
+    </script>
+
+
+
+
+
+
+
+</body>
+
+
+
+</html>

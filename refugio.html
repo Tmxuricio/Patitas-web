@@ -1,0 +1,1259 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patitas - Panel de Refugios</title>
+
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+
+
+    <style>
+
+        .refugio-container {
+
+            max-width: 1000px;
+
+            margin: 0 auto;
+
+        }
+
+
+
+        .seccion-refugio {
+
+            background: white;
+
+            padding: 2rem;
+
+            border-radius: 12px;
+
+            box-shadow: var(--shadow);
+
+            margin-bottom: 2rem;
+
+        }
+
+
+
+        .seccion-refugio h2 {
+
+            color: var(--primary-color);
+
+            margin-bottom: 1.5rem;
+
+        }
+
+
+
+        .refugios-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+
+            gap: 1.5rem;
+
+        }
+
+
+
+        .refugio-card {
+
+            background: white;
+
+            padding: 1.5rem;
+
+            border-radius: 12px;
+
+            box-shadow: var(--shadow);
+
+            border-left: 5px solid var(--primary-color);
+
+        }
+
+
+
+        .foto-refugio { width: 100%; height: 170px; object-fit: contain; background: #f1efff; border-radius: 10px; display: block; margin-bottom: 1rem; }
+        .refugio-foto-vacia { height: 170px; background: #f1efff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin-bottom: 1rem; }
+        .vista-previa-refugio { display: block; width: 100%; max-width: 300px; max-height: 220px; object-fit: contain; background: #f1efff; border-radius: 10px; margin-top: .75rem; }
+        .vista-previa-refugio[hidden] { display: none; }
+
+        .refugio-card h3 {
+
+            color: var(--primary-color);
+
+            margin-bottom: 1rem;
+
+        }
+
+
+
+        .refugio-card p {
+
+            margin-bottom: 0.5rem;
+
+            color: #636e72;
+
+        }
+
+
+
+        .refugio-card button {
+
+            margin-top: 1rem;
+
+            width: 100%;
+
+        }
+
+
+
+        .detalle-refugio {
+
+            margin-top: 2rem;
+
+            display: none;
+
+        }
+
+
+
+        .detalle-item {
+
+            background: #f9f9fb;
+
+            padding: 1rem;
+
+            border-radius: 8px;
+
+            margin-bottom: 1rem;
+
+        }
+
+
+
+        .mensaje {
+
+            margin-top: 1rem;
+
+            padding: 1rem;
+
+            border-radius: 8px;
+
+            display: none;
+
+        }
+
+
+
+        .mensaje.exito {
+
+            display: block;
+
+            background: #d4edda;
+
+            color: #155724;
+
+        }
+
+
+
+        .mensaje.error {
+
+            display: block;
+
+            background: #f8d7da;
+
+            color: #721c24;
+
+        }
+
+
+
+        .sin-registros {
+
+            text-align: center;
+
+            color: #636e72;
+
+            padding: 2rem;
+
+        }
+
+
+
+        .adoptada-card {
+            background: #f1fbf4;
+            border-left: 5px solid #27ae60;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .adoptada-card h4 {
+            color: #218c4a;
+            margin-bottom: .6rem;
+        }
+
+        .etiqueta-adoptada {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: .25rem .65rem;
+            border-radius: 20px;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-top: .5rem;
+        }
+
+
+        .mapa-patitas { width: 100%; height: 320px; border-radius: 12px; overflow: hidden; background: #f1efff; z-index: 1; }
+        .ayuda-mapa { color: #636e72; font-size: .9rem; margin: .5rem 0; }
+        .coordenadas-mapa { color: #6c5ce7; font-size: .9rem; font-weight: 600; margin-top: .4rem; }
+        .mapa-link { color: #6c5ce7; font-weight: 600; }
+
+        @media (max-width: 600px) {
+
+            .seccion-refugio {
+
+                padding: 1.2rem;
+
+            }
+
+
+
+            .nav-container {
+
+                flex-wrap: wrap;
+
+                gap: 1rem;
+
+            }
+
+
+
+            nav ul {
+
+                flex-wrap: wrap;
+
+                gap: 0.8rem;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+
+<body>
+
+
+
+<!-- HEADER -->
+
+    <header>
+
+        <div class="nav-container">
+
+            <a href="index.html" class="logo">🐾 Patitas</a>
+
+
+
+            <nav>
+
+                <ul>
+
+                    <li><a href="index.html">Inicio</a></li>
+
+                    <li><a href="mascotas.html">Mascotas</a></li>
+
+                    <li><a href="publicar.html">Publicar mascota</a></li>
+
+                    <li><a href="solicitudes.html">Solicitudes</a></li>
+
+                    <li><a href="refugio.html" class="active">Refugios</a></li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+
+<!-- CONTENIDO PRINCIPAL -->
+
+    <main>
+
+        <div class="refugio-container">
+
+
+
+            <h1 class="page-title">Panel de Refugios 🏡</h1>
+
+
+
+            <p style="text-align:center; color:#636e72; margin-bottom:2rem;">
+
+                Administra los refugios participantes en la plataforma
+
+                Patitas y consulta sus mascotas y solicitudes de adopción.
+
+            </p>
+
+
+
+<!-- FORMULARIO PARA REGISTRAR REFUGIOS -->
+
+            <section class="seccion-refugio" id="seccionRegistroRefugio">
+
+
+
+                <h2>Registrar nuevo refugio</h2>
+
+
+
+                <form id="formRefugio">
+
+
+
+                    <div class="form-group">
+
+                        <label for="nombre">Nombre del refugio</label>
+
+                        <input
+
+                            type="text"
+
+                            id="nombre"
+
+                            placeholder="Ej. Refugio Patitas Felices"
+
+                            required
+
+                        >
+
+                    </div>
+
+
+
+                    <div class="form-group">
+                        <label>Ubicación exacta del refugio</label>
+                        <p class="ayuda-mapa">Selecciona el punto real del establecimiento en el mapa. La dirección se obtendrá automáticamente de ese punto; ya no necesitas escribir una ubicación manual.</p>
+                        <p class="ayuda-mapa">Después de seleccionar el punto, pulsa Registrar refugio. El marcador y las coordenadas serán la referencia principal. La dirección que devuelve OpenStreetMap corresponde al elemento cartográfico adecuado más cercano; revisa que el pin esté exactamente sobre tu establecimiento.</p>
+                        <div id="mapaSeleccionRefugio" class="mapa-patitas" aria-label="Mapa para seleccionar ubicación del refugio"></div>
+                        <input type="hidden" id="latitud" value="">
+                        <input type="hidden" id="longitud" value="">
+                        <p id="coordenadasSeleccionadas" class="coordenadas-mapa">Debes seleccionar el punto del refugio en el mapa.</p>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="telefono">Teléfono</label>
+
+                        <input
+                            type="tel"
+                            id="telefono"
+                            inputmode="numeric"
+                            minlength="10"
+                            maxlength="15"
+                            pattern="[0-9]{10}"
+                            title="Ingresa exactamente 10 dígitos numéricos."
+                            placeholder="Ej. 5512345678"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label for="correo">Correo electrónico</label>
+
+                        <input
+
+                            type="email"
+
+                            id="correo"
+
+                            placeholder="contacto@refugio.com"
+
+                        >
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label for="descripcion">Descripción del refugio</label>
+
+                        <textarea
+
+                            id="descripcion"
+
+                            rows="4"
+
+                            placeholder="Cuéntanos sobre el refugio y su labor..."
+
+                        ></textarea>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fotografia">Fotografía del refugio (opcional)</label>
+                        <input type="file" id="fotografia" accept="image/jpeg,image/png,image/webp">
+                        <small>Formatos permitidos: JPG, PNG o WEBP. Máximo 5 MB.</small>
+                        <img id="vistaPreviaRefugio" class="vista-previa-refugio" alt="Vista previa de la fotografía del refugio" hidden>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"
+
+                        style="width:100%;">
+
+                        Registrar refugio
+
+                    </button>
+
+
+
+                    <div id="mensajeFormulario" class="mensaje"></div>
+
+
+
+                </form>
+
+
+
+            </section>
+
+
+
+<!-- MAPA PÚBLICO DE REFUGIOS -->
+            <section class="seccion-refugio">
+                <h2>Mapa de refugios 🗺️</h2>
+                <p class="ayuda-mapa">Los marcadores muestran únicamente refugios que han guardado su ubicación desde el mapa. Las direcciones escritas anteriormente ya no se usan como ubicación oficial.</p>
+                <div id="mapaRefugios" class="mapa-patitas" aria-label="Mapa de refugios registrados"></div>
+                <p id="mensajeMapaRefugios" class="ayuda-mapa"></p>
+            </section>
+
+<!-- LISTADO DE REFUGIOS -->
+
+            <section class="seccion-refugio">
+
+
+
+                <h2>Refugios registrados</h2>
+
+
+
+                <div id="listaRefugios" class="refugios-grid">
+
+
+
+                    <p class="sin-registros">
+
+                        Cargando refugios...
+
+                    </p>
+
+
+
+                </div>
+
+
+
+            </section>
+
+
+
+<!-- DETALLES DEL REFUGIO -->
+
+            <section id="detalleRefugio"
+
+                class="seccion-refugio detalle-refugio">
+
+
+
+                <h2 id="tituloDetalle">Información del refugio</h2>
+
+
+
+                <h3 style="margin-bottom:1rem;">
+
+                    🐾 Mascotas publicadas
+
+                </h3>
+
+
+
+                <div id="mascotasRefugio"></div>
+
+
+
+                <hr style="margin:2rem 0; border:0; border-top:1px solid #dfe6e9;">
+
+
+
+                <h3 style="margin-bottom:1rem;">
+
+                    📋 Solicitudes de adopción
+
+                </h3>
+
+
+
+                <div id="solicitudesRefugio"></div>
+
+                <hr style="margin:2rem 0; border:0; border-top:1px solid #dfe6e9;">
+
+                <h3 style="margin-bottom:1rem;">
+                    🏡 Mascotas adoptadas
+                </h3>
+
+                <div id="mascotasAdoptadas"></div>
+
+                <button
+
+                    class="btn btn-secondary"
+
+                    onclick="cerrarDetalle()"
+
+                    style="margin-top:1rem;">
+
+                    Cerrar información
+
+                </button>
+
+
+
+            </section>
+
+
+
+        </div>
+
+    </main>
+
+
+
+<!-- FOOTER -->
+
+    <footer>
+
+        <p>© 2026 Patitas. Todos los derechos reservados.</p>
+
+    </footer>
+
+
+
+<!-- JAVASCRIPT -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+
+// =====================================
+
+// FUNCIONES AUXILIARES
+
+// =====================================
+
+
+
+        function escaparHTML(valor) {
+
+return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+
+                '&': '&amp;',
+
+                '<': '&lt;',
+
+                '>': '&gt;',
+
+                '"': '&quot;',
+
+                "'": '&#39;'
+
+            })[caracter]);
+
+        }
+
+
+
+async function obtenerDatos(url) {
+
+const respuesta = await fetch(url);
+
+
+
+            if (!respuesta.ok) {
+
+                throw new Error('Error al consultar el servidor.');
+
+            }
+
+
+
+return await respuesta.json();
+
+        }
+
+
+
+// =====================================
+
+// REGISTRAR UN REFUGIO
+
+// =====================================
+
+
+
+        const formularioRefugio = document.getElementById('formRefugio');
+        const inputFotografia = document.getElementById('fotografia');
+        const vistaPreviaRefugio = document.getElementById('vistaPreviaRefugio');
+        let urlVistaPreviaRefugio = null;
+
+        inputFotografia.addEventListener('change', () => {
+            if (urlVistaPreviaRefugio) URL.revokeObjectURL(urlVistaPreviaRefugio);
+            urlVistaPreviaRefugio = null;
+            vistaPreviaRefugio.removeAttribute('src');
+            vistaPreviaRefugio.hidden = true;
+            const archivo = inputFotografia.files[0];
+            if (!archivo) return;
+
+            const tipos = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!tipos.includes(archivo.type) || archivo.size > 5 * 1024 * 1024) {
+                inputFotografia.value = '';
+                alert('Selecciona una imagen JPG, PNG o WEBP de máximo 5 MB.');
+                return;
+            }
+            urlVistaPreviaRefugio = URL.createObjectURL(archivo);
+            vistaPreviaRefugio.src = urlVistaPreviaRefugio;
+            vistaPreviaRefugio.hidden = false;
+        });
+
+        formularioRefugio.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('nombre').value.trim();
+            const latitudSeleccionada = document.getElementById('latitud').value;
+            const longitudSeleccionada = document.getElementById('longitud').value;
+            const telefono = document.getElementById('telefono').value.trim();
+            const correo = document.getElementById('correo').value.trim();
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const archivo = inputFotografia.files[0];
+            const mensaje = document.getElementById('mensajeFormulario');
+
+            if (!nombre || nombre.length < 2) {
+                mensaje.className = 'mensaje error';
+                mensaje.textContent = 'Escribe el nombre del refugio (mínimo 2 caracteres).';
+                return;
+            }
+            if (!latitudSeleccionada || !longitudSeleccionada) {
+                mensaje.className = 'mensaje error';
+                mensaje.textContent = 'Selecciona la ubicación exacta del refugio en el mapa.';
+                document.getElementById('mapaSeleccionRefugio').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // El teléfono debe contener exactamente 10 dígitos numéricos.
+            if (!/^\d{10}$/.test(telefono)) {
+                mensaje.className = 'mensaje error';
+                mensaje.textContent = 'El teléfono debe contener exactamente 10 dígitos numéricos.';
+                document.getElementById('telefono').focus();
+                return;
+            }
+
+            const datos = new FormData();
+            datos.append('nombre', nombre);
+            datos.append('telefono', telefono);
+            datos.append('correo', correo);
+            datos.append('descripcion', descripcion);
+            datos.append('latitud', document.getElementById('latitud').value);
+            datos.append('longitud', document.getElementById('longitud').value);
+            if (archivo) datos.append('fotografia', archivo);
+
+            const boton = formularioRefugio.querySelector('button[type="submit"]');
+            boton.disabled = true;
+            boton.textContent = 'Registrando...';
+            mensaje.className = 'mensaje';
+            mensaje.textContent = '';
+            try {
+                const respuesta = await fetch('/api/refugios', { method: 'POST', body: datos });
+                const resultado = await respuesta.json().catch(() => ({}));
+                if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo registrar el refugio.');
+
+                mensaje.className = 'mensaje exito';
+                mensaje.textContent = `¡Refugio registrado! Dirección del mapa: ${resultado.refugio?.direccionMapa || 'consulta guardada'}.`;
+                formularioRefugio.reset();
+                if (marcadorSeleccionRefugio && mapaSeleccionRefugio) {
+                    mapaSeleccionRefugio.removeLayer(marcadorSeleccionRefugio);
+                    marcadorSeleccionRefugio = null;
+                }
+                document.getElementById('coordenadasSeleccionadas').textContent = 'Debes seleccionar el punto del refugio en el mapa.';
+                if (urlVistaPreviaRefugio) URL.revokeObjectURL(urlVistaPreviaRefugio);
+                urlVistaPreviaRefugio = null;
+                vistaPreviaRefugio.removeAttribute('src');
+                vistaPreviaRefugio.hidden = true;
+                await cargarRefugios();
+            } catch (error) {
+                mensaje.className = 'mensaje error';
+                mensaje.textContent = error.message;
+            } finally {
+                boton.disabled = false;
+                boton.textContent = 'Registrar refugio';
+            }
+        });
+
+
+
+// Control de interfaz por rol: adoptantes y visitantes solo consultan el mapa/listado.
+let usuarioActualRefugiosPublicos = null;
+async function configurarVistaRefugiosPorRol() {
+    try {
+        const respuesta = await fetch('/api/auth/me');
+        const datos = respuesta.ok ? await respuesta.json() : {};
+        usuarioActualRefugiosPublicos = datos.usuario || null;
+    } catch (error) {
+        usuarioActualRefugiosPublicos = null;
+    }
+    const puedeAdministrar = usuarioActualRefugiosPublicos?.rol === 'refugio';
+    const seccionRegistro = document.getElementById('seccionRegistroRefugio');
+    if (seccionRegistro) seccionRegistro.hidden = !puedeAdministrar;
+}
+
+// MAPAS LEAFLET: selección de ubicación y mapa público.
+const VISTA_INICIAL_MAPA = [19.60, -99.05]; // Centro regional aproximado; no es un marcador de ningún refugio.
+let mapaSeleccionRefugio = null;
+let marcadorSeleccionRefugio = null;
+let mapaRefugios = null;
+let capaMarcadoresRefugios = null;
+
+function agregarCapaOSM(mapa) {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(mapa);
+}
+
+function inicializarMapaSeleccion() {
+    const elemento = document.getElementById('mapaSeleccionRefugio');
+    if (!elemento || typeof L === 'undefined') {
+        document.getElementById('coordenadasSeleccionadas').textContent = 'No se pudo cargar el mapa. No es posible registrar el refugio hasta seleccionar un punto.';
+        return;
+    }
+    mapaSeleccionRefugio = L.map(elemento).setView(VISTA_INICIAL_MAPA, 12);
+    agregarCapaOSM(mapaSeleccionRefugio);
+    mapaSeleccionRefugio.on('click', evento => {
+        const { lat, lng } = evento.latlng;
+        document.getElementById('latitud').value = lat.toFixed(6);
+        document.getElementById('longitud').value = lng.toFixed(6);
+        document.getElementById('coordenadasSeleccionadas').textContent = `Punto seleccionado: ${lat.toFixed(6)}, ${lng.toFixed(6)}. Al guardar se obtendrá la dirección de OpenStreetMap.`;
+        if (marcadorSeleccionRefugio) marcadorSeleccionRefugio.setLatLng(evento.latlng);
+        else marcadorSeleccionRefugio = L.marker(evento.latlng).addTo(mapaSeleccionRefugio);
+    });
+    setTimeout(() => mapaSeleccionRefugio.invalidateSize(), 150);
+}
+
+function inicializarMapaPublico() {
+    const elemento = document.getElementById('mapaRefugios');
+    if (!elemento || typeof L === 'undefined') {
+        document.getElementById('mensajeMapaRefugios').textContent = 'El mapa no se pudo cargar. Comprueba tu conexión a Internet.';
+        return;
+    }
+    mapaRefugios = L.map(elemento).setView(VISTA_INICIAL_MAPA, 11);
+    agregarCapaOSM(mapaRefugios);
+    capaMarcadoresRefugios = L.layerGroup().addTo(mapaRefugios);
+    setTimeout(() => mapaRefugios.invalidateSize(), 150);
+}
+
+function dibujarMarcadoresRefugios(refugios) {
+    const mensaje = document.getElementById('mensajeMapaRefugios');
+    if (!mapaRefugios || !capaMarcadoresRefugios) return;
+    capaMarcadoresRefugios.clearLayers();
+    const ubicados = refugios.filter(r => String(r.latitud ?? '').trim() !== '' && String(r.longitud ?? '').trim() !== '' &&
+        Number.isFinite(Number(r.latitud)) && Number.isFinite(Number(r.longitud)));
+    ubicados.forEach(refugio => {
+        const lat = Number(refugio.latitud);
+        const lng = Number(refugio.longitud);
+        L.marker([lat, lng]).addTo(capaMarcadoresRefugios).bindPopup(
+            `<strong>${escaparHTML(refugio.nombre)}</strong><br>${escaparHTML(refugio.direccionMapa || 'Dirección pendiente de actualizar desde el mapa')}<br>${escaparHTML(refugio.telefono || '')}`
+        );
+    });
+    const pendientes = refugios.length - ubicados.length;
+    if (ubicados.length) {
+        const limites = L.featureGroup(capaMarcadoresRefugios.getLayers()).getBounds();
+        mapaRefugios.fitBounds(limites.pad(0.18), { maxZoom: 14 });
+        mensaje.textContent = `${ubicados.length} refugio(s) con ubicación en el mapa.${pendientes ? ` ${pendientes} refugio(s) todavía necesitan marcar su ubicación desde su cuenta.` : ''}`;
+    } else {
+        mapaRefugios.setView(VISTA_INICIAL_MAPA, 11);
+        mensaje.textContent = refugios.length
+            ? 'Todavía no hay refugios con coordenadas. Cada refugio puede marcarlas desde su panel; no se muestran ubicaciones aproximadas como si fueran exactas.'
+            : 'Aún no hay refugios registrados.';
+    }
+}
+
+// CONSULTAR REFUGIOS
+
+// =====================================
+
+
+
+async function cargarRefugios() {
+
+
+
+const contenedor = document.getElementById('listaRefugios');
+
+
+
+            try {
+
+
+
+const refugios = await obtenerDatos('/api/refugios');
+
+
+
+                if (refugios.length === 0) {
+
+
+
+                    contenedor.innerHTML = `
+
+                        <p class="sin-registros">
+
+                            Todavía no hay refugios registrados.
+
+                            Registra el primero utilizando el formulario.
+
+                        </p>
+
+                    `;
+
+
+
+return;
+
+                }
+
+
+
+                contenedor.innerHTML = refugios.map(refugio => {
+                    const fotografia = refugio.fotografia || refugio.imagen || refugio.foto || '';
+                    const bloqueFotografia = fotografia
+                        ? `<img class="foto-refugio" src="${escaparHTML(fotografia)}" alt="Fotografía de ${escaparHTML(refugio.nombre)}" onerror="this.style.display='none'">`
+                        : `<div class="refugio-foto-vacia" aria-label="Sin fotografía">🏡</div>`;
+                    return `
+                        <div class="refugio-card">
+                            ${bloqueFotografia}
+                            <h3>🏡 ${escaparHTML(refugio.nombre)}</h3>
+                            <p><strong>Ubicación obtenida del mapa:</strong> ${escaparHTML(refugio.direccionMapa || 'Pendiente: el refugio debe marcar su punto exacto desde su panel.')}</p>
+                            <p><strong>Teléfono:</strong> ${escaparHTML(refugio.telefono)}</p>
+                            <p><strong>Correo:</strong> ${escaparHTML(refugio.correo || 'No registrado')}</p>
+                            <p><strong>Registro:</strong> ${escaparHTML(refugio.fechaRegistro)}</p>
+                            ${String(refugio.latitud ?? '').trim() !== '' && String(refugio.longitud ?? '').trim() !== '' && Number.isFinite(Number(refugio.latitud)) && Number.isFinite(Number(refugio.longitud))
+                              ? `<p><a class="mapa-link" href="https://www.openstreetmap.org/?mlat=${Number(refugio.latitud)}&mlon=${Number(refugio.longitud)}#map=17/${Number(refugio.latitud)}/${Number(refugio.longitud)}" target="_blank" rel="noopener">📍 Ver ubicación en mapa</a></p>`
+                              : `<p class="ayuda-mapa">Ubicación en mapa pendiente de registrar.</p>`}
+                            ${usuarioActualRefugiosPublicos?.rol === 'refugio'
+                              ? `<button class="btn btn-primary" onclick="verDetalle('${escaparHTML(refugio.id)}')">Ver información</button>`
+                              : ''}
+                        </div>
+                    `;
+                }).join('');
+                dibujarMarcadoresRefugios(refugios);
+
+            } catch (error) {
+
+
+
+                contenedor.innerHTML = `
+
+                    <p class="sin-registros">
+
+                        No se pudieron cargar los refugios.
+
+                        Verifica que el servidor esté funcionando.
+
+                    </p>
+
+                `;
+
+
+
+                console.error(error);
+
+
+
+            }
+
+
+
+        }
+
+
+
+// =====================================
+
+// CONSULTAR DETALLES DE UN REFUGIO
+
+// =====================================
+
+
+
+async function verDetalle(id) {
+
+
+
+const detalle = document.getElementById('detalleRefugio');
+
+
+
+const contenedorMascotas = document.getElementById('mascotasRefugio');
+
+
+
+const contenedorSolicitudes = document.getElementById('solicitudesRefugio');
+
+
+
+            try {
+
+
+
+const [refugio, mascotas, solicitudes] = await Promise.all([
+
+
+
+                    obtenerDatos(`/api/refugios/${encodeURIComponent(id)}`),
+
+
+
+                    obtenerDatos(`/api/refugios/${encodeURIComponent(id)}/mascotas`),
+
+
+
+                    obtenerDatos(`/api/refugios/${encodeURIComponent(id)}/solicitudes`)
+
+
+
+                ]);
+
+
+
+                document.getElementById('tituloDetalle').textContent =
+
+                    '🏡 ' + refugio.nombre;
+
+
+
+// Mostrar únicamente mascotas que todavía no han sido adoptadas.
+                const mascotasPublicadas = mascotas.filter(
+                    mascota => mascota.estado !== 'Adoptado'
+                );
+
+                if (mascotasPublicadas.length === 0) {
+
+
+
+                    contenedorMascotas.innerHTML = `
+
+                        <p class="sin-registros">
+
+                            Este refugio no tiene mascotas disponibles en este momento.
+
+                        </p>
+
+                    `;
+
+
+
+                } else {
+
+
+
+                    contenedorMascotas.innerHTML = mascotasPublicadas.map(mascota => `
+
+
+
+                        <div class="detalle-item">
+
+
+
+                            <h4>🐾 ${escaparHTML(mascota.nombre)}</h4>
+
+
+
+                            <p><strong>Especie:</strong> ${escaparHTML(mascota.especie)}</p>
+
+
+
+                            <p><strong>Tamaño:</strong> ${escaparHTML(mascota.tamano)}</p>
+
+
+
+                            <p><strong>Edad:</strong> ${escaparHTML(mascota.edadDetalle || mascota.edad)}</p>
+                            <p><strong>Sexo:</strong> ${escaparHTML(mascota.sexo || 'No especificado')}</p>
+                            <p><strong>Salud:</strong> ${escaparHTML(mascota.estadoSalud || 'No especificado')}</p>
+                            <p><strong>Vacunación:</strong> ${escaparHTML(mascota.vacunacion || 'No especificado')}</p>
+                            <p><strong>Esterilización:</strong> ${escaparHTML(mascota.esterilizado || 'No especificado')}</p>
+                            <p><strong>Personalidad:</strong> ${escaparHTML(mascota.personalidad || 'Sin información adicional')}</p>
+                            <p><strong>Requisitos:</strong> ${escaparHTML(mascota.requisitosAdopcion || 'Consultar con el refugio')}</p>
+                            <p><strong>Estado:</strong> ${escaparHTML(mascota.estado)}</p>
+                            <p>${escaparHTML(mascota.descripcion)}</p>
+
+
+
+                        </div>
+
+
+
+                    `).join('');
+
+
+
+                }
+
+
+
+// Mostrar solicitudes
+
+
+
+                if (solicitudes.length === 0) {
+
+
+
+                    contenedorSolicitudes.innerHTML = `
+
+                        <p class="sin-registros">
+
+                            Este refugio todavía no tiene solicitudes.
+
+                        </p>
+
+                    `;
+
+
+
+                } else {
+
+
+
+                    contenedorSolicitudes.innerHTML = solicitudes.map(s => `
+
+
+
+                        <div class="detalle-item">
+
+
+
+                            <h4>📋 Solicitud para: ${escaparHTML(s.mascotaNombre)}</h4>
+
+
+
+                            <p>
+
+                                <strong>Adoptante:</strong>
+
+                                ${escaparHTML(s.nombre || s.nombreAdoptante)}
+
+                            </p>
+
+
+
+                            <p>
+
+                                <strong>Teléfono:</strong>
+
+                                ${escaparHTML(s.telefono)}
+
+                            </p>
+
+
+
+                            <p>
+
+                                <strong>Motivo:</strong>
+
+                                ${escaparHTML(s.razon || s.mensaje)}
+
+                            </p>
+
+
+
+                            <p>
+
+                                <strong>Estado:</strong>
+
+                                ${escaparHTML(s.estado)}
+
+                            </p>
+
+
+
+                            <p>
+
+                                <strong>Fecha:</strong>
+
+                                ${escaparHTML(s.fecha)}
+
+                            </p>
+
+
+
+                        </div>
+
+
+
+                    `).join('');
+
+
+
+                }
+
+
+
+                // Mostrar mascotas adoptadas y datos del adoptante.
+                const contenedorAdoptadas = document.getElementById('mascotasAdoptadas');
+
+                const mascotasAdoptadas = mascotas.filter(
+                    mascota => mascota.estado === 'Adoptado'
+                );
+
+                if (mascotasAdoptadas.length === 0) {
+                    contenedorAdoptadas.innerHTML = `
+                        <p class="sin-registros">
+                            Este refugio todavía no tiene mascotas adoptadas.
+                        </p>
+                    `;
+                } else {
+                    contenedorAdoptadas.innerHTML = mascotasAdoptadas.map(mascota => {
+                        const solicitudesAprobadas = solicitudes.filter(s =>
+                            String(s.mascotaId) === String(mascota.id) &&
+                            s.estado === 'Aprobada'
+                        );
+
+                        // Si existen registros antiguos duplicados, tomar el último.
+                        const adopcion = solicitudesAprobadas.length
+                            ? solicitudesAprobadas[solicitudesAprobadas.length - 1]
+                            : null;
+
+                        const adoptante = adopcion
+                            ? (adopcion.nombre || adopcion.nombreAdoptante || 'No registrado')
+                            : 'No registrado';
+
+                        const fechaAdopcion = adopcion
+                            ? (adopcion.fechaRespuesta || adopcion.fecha || 'No registrada')
+                            : 'No registrada';
+
+                        return `
+                            <div class="adoptada-card">
+                                <h4>🐾 ${escaparHTML(mascota.nombre)}</h4>
+                                <p><strong>Especie:</strong> ${escaparHTML(mascota.especie)}</p>
+                                <p><strong>Tamaño:</strong> ${escaparHTML(mascota.tamano || 'No especificado')}</p>
+                                <p><strong>Edad:</strong> ${escaparHTML(mascota.edadDetalle || mascota.edad || 'No especificada')}</p>
+                                <p><strong>Sexo:</strong> ${escaparHTML(mascota.sexo || 'No especificado')}</p>
+                                <p><strong>Adoptante:</strong> ${escaparHTML(adoptante)}</p>
+                                <p><strong>Fecha de adopción:</strong> ${escaparHTML(fechaAdopcion)}</p>
+                                <span class="etiqueta-adoptada">Adoptado</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                detalle.style.display = 'block';
+
+
+
+                detalle.scrollIntoView({
+
+                    behavior: 'smooth'
+
+                });
+
+
+
+            } catch (error) {
+
+
+
+                alert('No se pudo consultar la información del refugio.');
+
+
+
+                console.error(error);
+
+
+
+            }
+
+
+
+        }
+
+
+
+// =====================================
+
+// CERRAR DETALLES
+
+// =====================================
+
+
+
+        function cerrarDetalle() {
+
+
+
+            document.getElementById('detalleRefugio').style.display = 'none';
+
+
+
+        }
+
+
+
+// =====================================
+
+// INICIAR PÁGINA
+
+// =====================================
+
+
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await configurarVistaRefugiosPorRol();
+            if (usuarioActualRefugiosPublicos?.rol === 'refugio') {
+                inicializarMapaSeleccion();
+            }
+            inicializarMapaPublico();
+            cargarRefugios();
+        });
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>
