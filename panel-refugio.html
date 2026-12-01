@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Patitas - Panel del refugio</title><link rel="stylesheet" href="estilos.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>
 .panel{max-width:1100px;margin:auto}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:1.5rem 0}.stat{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:var(--shadow)}.stat strong{display:block;color:var(--primary-color);font-size:1.8rem}.panel-section{background:#fff;padding:1.5rem;border-radius:12px;box-shadow:var(--shadow);margin:1.5rem 0}.item{border:1px solid var(--border-color);border-radius:10px;padding:1rem;margin:.8rem 0}.pet-photo{width:100%;max-width:180px;height:130px;object-fit:contain;background:#f1efff;border-radius:8px}.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}.danger{background:#d63031;color:#fff}.muted{color:#636e72}.msg{padding:1rem;border-radius:8px;background:#f8d7da;color:#721c24}.mapa-panel{width:100%;height:320px;border-radius:12px;background:#f1efff;overflow:hidden}.muted-note{color:#636e72;font-size:.9rem;margin:.5rem 0}
+.contact-grid,.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}.panel-section input,.panel-section select,.panel-section textarea{width:100%;max-width:100%;padding:.7rem;border:1px solid var(--border-color);border-radius:8px;font:inherit}.contact-links,.foto-admin-list{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}.contact-links a{display:inline-block;padding:.5rem .75rem;background:#f1efff;border-radius:20px;color:#5145a5;text-decoration:none}.bar-list{display:grid;gap:.55rem}.bar-line{display:grid;grid-template-columns:minmax(100px,170px) 1fr 42px;gap:.6rem;align-items:center}.bar-track{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:var(--primary-color);border-radius:99px}.foto-admin-list img{width:78px;height:70px;object-fit:cover;border-radius:8px}.medical-record{border-left:3px solid var(--primary-color);padding:.5rem .8rem;margin:.5rem 0;background:#faf9ff}.medical-due{padding:.6rem .8rem;border-radius:8px;background:#fff8e6;margin:.45rem 0}.medical-due.vencido{background:#fff0f0}@media(max-width:600px){main.panel{padding:.8rem}.panel-section{padding:1rem}.bar-line{grid-template-columns:95px 1fr 32px;font-size:.85rem}.panel-top a{width:100%;text-align:center}.mapa-panel{height:260px}}
 </style></head><body><header><div class="nav-container"><a class="logo" href="index.html">🐾 Patitas</a><nav><ul><li><a href="mascotas.html">Ver catálogo</a></li><li><a href="publicar.html">Publicar mascota</a></li><li><button class="btn btn-secondary" id="btnSalir">Cerrar sesión</button></li></ul></nav></div></header>
 <main class="panel"><div class="panel-top"><div><h1 class="page-title" style="text-align:left;margin:0">Panel del refugio</h1><p class="muted" id="subtitulo">Cargando información...</p></div><a class="btn btn-primary" href="publicar.html">+ Publicar mascota</a></div><div id="mensaje"></div>
 <section class="panel-section">
@@ -10,12 +11,55 @@
   <button class="btn btn-primary" id="btnGuardarUbicacion" type="button">Guardar ubicación del refugio</button>
   <p id="mensajeUbicacion" class="muted-note" role="status"></p>
 </section>
+<section class="panel-section">
+  <h2>Datos de contacto públicos</h2>
+  <p class="muted-note">Estos datos aparecerán en tu perfil y en las publicaciones de tus mascotas. Deja vacío lo que no quieras mostrar.</p>
+  <form id="formContactoRefugio" class="contact-grid">
+    <label>WhatsApp (con lada de país)<input name="whatsapp" inputmode="numeric" maxlength="15" placeholder="Ej. 525512345678"></label>
+    <label>Correo de contacto<input name="correoContacto" type="email" maxlength="150" placeholder="contacto@refugio.org"></label>
+    <label>Facebook (URL completa)<input name="facebook" type="url" placeholder="https://facebook.com/tu-refugio"></label>
+    <label>Instagram (URL completa)<input name="instagram" type="url" placeholder="https://instagram.com/tu-refugio"></label>
+    <label>Sitio web (URL completa)<input name="sitioWeb" type="url" placeholder="https://tu-refugio.org"></label>
+    <label style="grid-column:1/-1">¿Cómo pueden apoyar al refugio? (opcional)<textarea name="instruccionesApoyo" rows="3" maxlength="600" placeholder="Ej. Recibimos alimento, cobijas y donaciones voluntarias. Escríbenos para coordinar la entrega."></textarea><small class="muted-note">Estas indicaciones serán públicas. No agregues datos bancarios sensibles ni información privada.</small></label>
+    <div style="align-self:end"><button class="btn btn-primary" type="submit">Guardar contacto</button><p id="mensajeContacto" class="muted-note" role="status"></p></div>
+  </form>
+</section>
+<section class="panel-section">
+  <h2>Importar varias mascotas</h2>
+  <p class="muted-note">Prepara tus registros en Excel y guárdalos como CSV UTF-8. Puedes importar hasta 100 mascotas por archivo. Las fotografías se agregan después, desde cada ficha.</p>
+  <p><a href="/plantilla-mascotas.csv">Descargar plantilla CSV compatible con Excel</a></p>
+  <form id="formImportarCSV" style="display:grid;gap:.8rem">
+    <label>Archivo CSV<input type="file" id="archivoMascotasCSV" accept=".csv,text/csv" required></label>
+    <div class="actions"><button class="btn btn-secondary" id="btnValidarCSV" type="button">Validar archivo</button><button class="btn btn-primary" id="btnImportarCSV" type="button" disabled>Importar mascotas</button></div>
+    <div id="resultadoImportacion" class="muted-note" role="status"></div>
+  </form>
+</section>
 <div class="stats"><div class="stat">Mascotas registradas<strong id="totalMascotas">0</strong></div><div class="stat">Disponibles<strong id="disponibles">0</strong></div><div class="stat">Solicitudes pendientes<strong id="pendientes">0</strong></div><div class="stat">Adoptadas<strong id="adoptadas">0</strong></div></div>
+<section class="panel-section"><h2>Estadísticas de mi refugio</h2><div id="estadisticasDetalle" class="form-grid"></div><div id="proximasFechas" style="margin-top:1.2rem"></div></section>
 <section class="panel-section"><h2>Mascotas de mi refugio</h2><div id="listaMascotas">Cargando...</div></section><section class="panel-section"><h2>Solicitudes recibidas</h2><div id="listaSolicitudes">Cargando...</div></section></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opciones=(lista, actual)=>lista.map(v=>`<option value="${esc(v)}" ${v===actual?'selected':''}>${esc(v)}</option>`).join('');
+function edadInicial(mascota) {
+  const tieneAnios = mascota.edadAnios !== null && mascota.edadAnios !== undefined && mascota.edadAnios !== '';
+  const tieneMeses = mascota.edadMeses !== null && mascota.edadMeses !== undefined && mascota.edadMeses !== '';
+  if (tieneAnios && tieneMeses) {
+    const aniosGuardados = Number(mascota.edadAnios);
+    const mesesGuardados = Number(mascota.edadMeses);
+    if (Number.isInteger(aniosGuardados) && aniosGuardados >= 0 && aniosGuardados <= 40 &&
+        Number.isInteger(mesesGuardados) && mesesGuardados >= 0 && mesesGuardados <= 11) {
+      return { anios: aniosGuardados, meses: mesesGuardados };
+    }
+  }
+  const texto = String(mascota.edadDetalle || '');
+  const coincideAnios = texto.match(/(\d+)\s*año/i);
+  const coincideMeses = texto.match(/(\d+)\s*mes/i);
+  if (coincideAnios || coincideMeses) {
+    return { anios: coincideAnios ? Number(coincideAnios[1]) : 0, meses: coincideMeses ? Number(coincideMeses[1]) : 0 };
+  }
+  return { anios: '', meses: '' };
+}
 const CENTRO_MAPA = [19.60, -99.05];
 let mapaMiRefugio = null;
 let marcadorMiRefugio = null;
@@ -64,22 +108,117 @@ document.getElementById('btnGuardarUbicacion').addEventListener('click', async (
   finally { boton.disabled = false; }
 });
 document.getElementById('btnSalir').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST'});location.href='acceso.html';};
-async function cargar(){try{const r=await fetch('/api/auth/panel-refugio'),d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo cargar el panel.');const m=d.mascotas||[],s=d.solicitudes||[];document.getElementById('subtitulo').textContent=d.refugio.nombre+' · '+(d.refugio.ubicacion||'');iniciarMapaMiRefugio(d.refugio);document.getElementById('totalMascotas').textContent=m.length;document.getElementById('disponibles').textContent=m.filter(x=>x.estado==='Activo').length;document.getElementById('pendientes').textContent=s.filter(x=>x.estado==='Pendiente').length;document.getElementById('adoptadas').textContent=m.filter(x=>x.estado==='Adoptado').length;
-document.getElementById('listaMascotas').innerHTML=m.length?m.map(x=>`<article class="item"><div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${x.fotografia?`<img class="pet-photo" src="${esc(x.fotografia)}" alt="${esc(x.nombre)}">`:'<div class="pet-photo" style="display:grid;place-items:center;font-size:2rem">🐾</div>'}<div><h3>${esc(x.nombre)}</h3><p>${esc(x.especie)} · ${esc(x.tamano||'')} · ${esc(x.edad||'')}</p><p class="muted">Estado: ${esc(x.estado||'Activo')}</p><p><b>Sexo:</b> ${esc(x.sexo||'No especificado')} · <b>Edad:</b> ${esc(x.edadDetalle||x.edad||'No especificada')}</p><p><b>Salud:</b> ${esc(x.estadoSalud||'No especificado')} · <b>Vacunación:</b> ${esc(x.vacunacion||'No especificado')} · <b>Esterilización:</b> ${esc(x.esterilizado||'No especificado')}</p><p><b>Personalidad:</b> ${esc(x.personalidad||'Sin información adicional')}</p><p><b>Requisitos:</b> ${esc(x.requisitosAdopcion||'Consultar con el refugio')}</p></div></div>
+
+function llenarFormularioContacto(refugio) {
+  const form = document.getElementById('formContactoRefugio');
+  if (!form) return;
+  form.elements.whatsapp.value = refugio.whatsapp || '';
+  form.elements.correoContacto.value = refugio.correoContacto || refugio.correo || '';
+  form.elements.facebook.value = refugio.facebook || '';
+  form.elements.instagram.value = refugio.instagram || '';
+  form.elements.sitioWeb.value = refugio.sitioWeb || '';
+  form.elements.instruccionesApoyo.value = refugio.instruccionesApoyo || '';
+}
+
+document.getElementById('formContactoRefugio').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form=e.currentTarget, btn=form.querySelector('button[type="submit"]'), msg=document.getElementById('mensajeContacto');
+  btn.disabled=true; msg.textContent='Guardando...';
+  try {
+    const datos=Object.fromEntries(new FormData(form).entries());
+    const r=await fetch('/api/auth/refugio/contacto',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||'No se pudieron guardar los contactos.');
+    msg.textContent=d.mensaje;
+  } catch(err){msg.textContent=err.message;} finally{btn.disabled=false;}
+});
+
+function fechaLocalHoy(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function conteoPor(lista, obtener) {
+  const cuenta={}; lista.forEach(x=>{const k=obtener(x)||'No especificado';cuenta[k]=(cuenta[k]||0)+1;}); return cuenta;
+}
+function edadGrupo(m) {
+  let meses=(m.edadMesesTotal!==null && m.edadMesesTotal!==undefined && m.edadMesesTotal!=='')?Number(m.edadMesesTotal):NaN;
+  if (!Number.isFinite(meses) && m.edadAnios!==null && m.edadAnios!==undefined && m.edadAnios!=='' && m.edadMeses!==null && m.edadMeses!==undefined && m.edadMeses!=='') meses=Number(m.edadAnios)*12+Number(m.edadMeses);
+  if (!Number.isFinite(meses)) { const t=String(m.edadDetalle||''); const a=t.match(/(\d+)\s*año/i), mm=t.match(/(\d+)\s*mes/i); if(a||mm) meses=(a?Number(a[1])*12:0)+(mm?Number(mm[1]):0); }
+  if (!Number.isFinite(meses)) return 'Sin edad';
+  if (meses<12) return 'Menos de 1 año';
+  if (meses<36) return '1 a 2 años';
+  if (meses<84) return '3 a 6 años';
+  return '7 años o más';
+}
+function barrasEstadistica(titulo, cuenta) {
+  const entradas=Object.entries(cuenta).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...entradas.map(x=>x[1]));
+  return `<div><h3>${esc(titulo)}</h3><div class="bar-list">${entradas.map(([k,v])=>`<div class="bar-line"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${(v/max)*100}%"></div></div><strong>${v}</strong></div>`).join('')}</div></div>`;
+}
+function renderizarEstadisticas(mascotas, solicitudes) {
+  const el=document.getElementById('estadisticasDetalle'); if(!el)return;
+  const total=mascotas.length||0, adoptadas=mascotas.filter(m=>m.estado==='Adoptado').length;
+  const tasa=total?Math.round(adoptadas/total*100):0;
+  const promedioMeses=mascotas.map(m=>{if(m.edadMesesTotal!==null&&m.edadMesesTotal!==undefined&&m.edadMesesTotal!=='')return Number(m.edadMesesTotal);if(m.edadAnios!==null&&m.edadAnios!==undefined&&m.edadAnios!==''&&m.edadMeses!==null&&m.edadMeses!==undefined&&m.edadMeses!=='')return Number(m.edadAnios)*12+Number(m.edadMeses);const t=String(m.edadDetalle||'');const a=t.match(/(\d+)\s*año/i),mm=t.match(/(\d+)\s*mes/i);return a||mm?(a?Number(a[1])*12:0)+(mm?Number(mm[1]):0):NaN;}).filter(n=>Number.isFinite(n)&&n>=0);
+  const promedio=promedioMeses.length?(promedioMeses.reduce((a,b)=>a+b,0)/promedioMeses.length/12).toFixed(1):'—';
+  const solicitudesPendientes=solicitudes.filter(s=>s.estado==='Pendiente').length;
+  el.innerHTML=`<div class="stat">Porcentaje de adopciones<strong>${tasa}%</strong></div><div class="stat">Edad promedio registrada<strong>${promedio}${promedio==='—'?'':' años'}</strong></div><div class="stat">Solicitudes atendidas<strong>${solicitudes.length-solicitudesPendientes}</strong></div>${barrasEstadistica('Por especie',conteoPor(mascotas,m=>m.especie))}${barrasEstadistica('Por edad',conteoPor(mascotas,edadGrupo))}${barrasEstadistica('Vacunación',conteoPor(mascotas,m=>m.vacunacion))}${barrasEstadistica('Estado',conteoPor(mascotas,m=>m.estado))}`;
+  const hoy=fechaLocalHoy();
+  const eventos=mascotas.flatMap(m=>(Array.isArray(m.historialMedico)?m.historialMedico:[]).filter(r=>r.proximaFecha).map(r=>({nombre:m.nombre,tipo:r.tipo,detalle:r.detalle,fecha:r.proximaFecha})));
+  eventos.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  const zona=document.getElementById('proximasFechas');
+  if(zona) zona.innerHTML=`<h3>Próximas dosis y revisiones</h3>${eventos.length?eventos.slice(0,12).map(e=>`<div class="medical-due ${e.fecha<hoy?'vencido':''}"><b>${esc(e.nombre)}</b> · ${esc(e.tipo)}: ${esc(e.detalle)}<br><small>${e.fecha<hoy?'Fecha pendiente/vencida':'Próxima fecha'}: ${esc(e.fecha)}</small></div>`).join(''):'<p class="muted-note">Todavía no hay próximas fechas registradas.</p>'}`;
+}
+
+let csvSeleccionado='';
+const inputCSV=document.getElementById('archivoMascotasCSV');
+inputCSV.addEventListener('change', async()=>{csvSeleccionado='';document.getElementById('btnImportarCSV').disabled=true;document.getElementById('resultadoImportacion').textContent='';const f=inputCSV.files[0];if(!f)return;if(f.size>90000){document.getElementById('resultadoImportacion').textContent='El archivo supera 90 KB.';return;}csvSeleccionado=await f.text();});
+document.getElementById('btnValidarCSV').addEventListener('click',async()=>{
+  const out=document.getElementById('resultadoImportacion'); const btn=document.getElementById('btnValidarCSV');
+  if(!csvSeleccionado){out.textContent='Selecciona un archivo CSV primero.';return;} btn.disabled=true;out.textContent='Validando filas...';
+  try{const r=await fetch('/api/auth/refugio/mascotas/importar/validar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:csvSeleccionado})});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo validar el archivo.');out.textContent=`Filas: ${d.total}. Válidas: ${d.validas}. Con errores: ${d.invalidas}. `+(d.errores||[]).map(e=>`Fila ${e.fila}: ${e.errores.join(', ')}`).join(' | ');document.getElementById('btnImportarCSV').disabled=!d.puedeImportar;}
+  catch(e){out.textContent=e.message;document.getElementById('btnImportarCSV').disabled=true;}finally{btn.disabled=false;}
+});
+document.getElementById('btnImportarCSV').addEventListener('click',async()=>{
+  if(!csvSeleccionado||!confirm('¿Importar todas las mascotas validadas? No se añadirán fotografías todavía.'))return;
+  const btn=document.getElementById('btnImportarCSV'),out=document.getElementById('resultadoImportacion');btn.disabled=true;out.textContent='Importando...';
+  try{const r=await fetch('/api/auth/refugio/mascotas/importar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:csvSeleccionado,confirmacion:'IMPORTAR'})});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo importar.');out.textContent=d.mensaje;csvSeleccionado='';inputCSV.value='';await cargar();}
+  catch(e){out.textContent=e.message;btn.disabled=false;}
+});
+
+async function cargar(){try{const r=await fetch('/api/auth/panel-refugio'),d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo cargar el panel.');const m=d.mascotas||[],s=d.solicitudes||[];document.getElementById('subtitulo').textContent=d.refugio.nombre+' · '+(d.refugio.ubicacion||'');iniciarMapaMiRefugio(d.refugio);llenarFormularioContacto(d.refugio);renderizarEstadisticas(m,s);document.getElementById('totalMascotas').textContent=m.length;document.getElementById('disponibles').textContent=m.filter(x=>x.estado==='Activo').length;document.getElementById('pendientes').textContent=s.filter(x=>x.estado==='Pendiente').length;document.getElementById('adoptadas').textContent=m.filter(x=>x.estado==='Adoptado').length;
+document.getElementById('listaMascotas').innerHTML=m.length?m.map(x=>`<article class="item"><div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${x.fotografia?`<img class="pet-photo" src="${esc(x.fotografia)}" alt="${esc(x.nombre)}">`:'<div class="pet-photo" style="display:grid;place-items:center;font-size:2rem">🐾</div>'}<div><h3>${esc(x.nombre)}</h3><p>${esc(x.especie)} · ${esc(x.tamano||'')} · ${esc(x.edad||'')}</p><p class="muted">Estado: ${esc(x.estado||'Activo')}</p><p><b>Sexo:</b> ${esc(x.sexo||'No especificado')} · <b>Edad:</b> ${esc(x.edadDetalle||x.edad||'No especificada')}</p><p><b>Color:</b> ${esc(x.color||'No especificado')} · <b>Pelaje:</b> ${esc(x.pelaje||'No especificado')}</p><p><b>Salud:</b> ${esc(x.estadoSalud||'No especificado')} · <b>Vacunación:</b> ${esc(x.vacunacion||'No especificado')} · <b>Desparasitación:</b> ${esc(x.desparasitacion||'No especificado')} · <b>Esterilización:</b> ${esc(x.esterilizado||'No especificado')}</p><p><b>Personalidad:</b> ${esc(x.personalidad||'Sin información adicional')}</p><p><b>Requisitos:</b> ${esc(x.requisitosAdopcion||'Consultar con el refugio')}</p></div></div>
 <details class="item" style="margin-top:1rem"><summary style="cursor:pointer;color:#6c5ce7;font-weight:700">Editar ficha de esta mascota</summary>
 <form class="form-editar-ficha" data-id="${esc(x.id)}" style="display:grid;gap:.7rem;margin-top:1rem">
 <label>Sexo<select name="sexo">${opciones(['No especificado','Macho','Hembra'],x.sexo||'No especificado')}</select></label>
-<label>Edad aproximada<input name="edadDetalle" maxlength="40" value="${esc(x.edadDetalle||'')}" placeholder="Ej. 8 meses, 2 años"></label>
+<div><span>Edad aproximada (solo números)</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem"><label>Años<input type="number" name="edadAnios" min="0" max="40" step="1" value="${esc(edadInicial(x).anios)}" placeholder="Años"></label><label>Meses<input type="number" name="edadMeses" min="0" max="11" step="1" value="${esc(edadInicial(x).meses)}" placeholder="Meses"></label></div><small class="muted">Si la edad anterior no puede convertirse automáticamente, deja ambos campos vacíos para conservarla.</small></div>
+<label>Color<input name="color" maxlength="50" value="${esc(x.color||'')}" placeholder="Ej. Café con blanco"></label>
+<label>Tipo de pelaje<select name="pelaje">${opciones(['No especificado','Corto','Mediano','Largo','Rizado','Sin pelo'],x.pelaje||'No especificado')}</select></label>
 <label>Estado de salud<select name="estadoSalud">${opciones(['No especificado','Saludable','En tratamiento','Condición especial'],x.estadoSalud||'No especificado')}</select></label>
-<label>Vacunación<select name="vacunacion">${opciones(['No especificado','Al día','Pendiente','No se sabe'],x.vacunacion||'No especificado')}</select></label>
+<label>Vacunación<select name="vacunacion">${opciones(['No especificado','Completa','Incompleta','Ninguna','No se sabe','Al día','Pendiente'],x.vacunacion||'No especificado')}</select></label>
+<label>Desparasitación<select name="desparasitacion">${opciones(['No especificado','Al día','Pendiente','No se sabe'],x.desparasitacion||'No especificado')}</select></label>
 <label>Esterilización<select name="esterilizado">${opciones(['No especificado','Sí','No','No se sabe'],x.esterilizado||'No especificado')}</select></label>
 <label>Personalidad<textarea name="personalidad" rows="2" maxlength="300">${esc(x.personalidad||'')}</textarea></label>
 <label>Requisitos para adoptar<textarea name="requisitosAdopcion" rows="2" maxlength="300">${esc(x.requisitosAdopcion||'')}</textarea></label>
+<label>Productos sugeridos o disponibles para esta mascota<textarea name="productosApoyo" rows="2" maxlength="700" placeholder="Ej. Cepillo para pelo largo, alimento para perro adulto">${esc(Array.isArray(x.productosApoyo)?x.productosApoyo.join(', '):'')}</textarea><small class="muted">Hasta 8 productos, separados por coma. Se mostrarán como opciones para consultar con tu refugio, sin pagos dentro de Patitas.</small></label>
 <button class="btn btn-primary" type="submit">Guardar ficha</button><p class="muted" role="status"></p>
-</form></details></article>`).join(''):'<p class="muted">Todavía no has publicado mascotas.</p>';
+</form></details>
+<details class="item" style="margin-top:.8rem"><summary style="cursor:pointer;font-weight:700;color:#6c5ce7">Expediente médico</summary>
+<div style="margin-top:.8rem">${(Array.isArray(x.historialMedico)?x.historialMedico:[]).map(r=>`<div class="medical-record"><b>${esc(r.tipo)}</b> · ${esc(r.fecha)}${r.proximaFecha?` · Próxima: ${esc(r.proximaFecha)}`:''}<p>${esc(r.detalle)}</p>${r.observaciones?`<small>${esc(r.observaciones)}</small>`:''}</div>`).join('')||'<p class="muted">Aún no hay registros médicos.</p>'}</div>
+<form class="form-historial-medico" data-id="${esc(x.id)}" style="display:grid;gap:.6rem;margin-top:1rem"><label>Tipo<select name="tipo"><option>Vacunación</option><option>Desparasitación</option><option>Consulta veterinaria</option><option>Tratamiento</option><option>Otro</option></select></label><label>Fecha<input type="date" name="fecha" required value="${fechaLocalHoy()}"></label><label>Próxima fecha (opcional)<input type="date" name="proximaFecha"></label><label>Detalle<input name="detalle" maxlength="160" required placeholder="Ej. vacuna antirrábica"></label><label>Observaciones<textarea name="observaciones" maxlength="700" rows="2"></textarea></label><button class="btn btn-primary" type="submit">Agregar al expediente</button><p class="muted" role="status"></p></form></details>
+<details class="item" style="margin-top:.8rem"><summary style="cursor:pointer;font-weight:700;color:#6c5ce7">Fotografías</summary><div class="foto-admin-list">${(Array.isArray(x.fotografias)&&x.fotografias.length?x.fotografias:(x.fotografia?[x.fotografia]:[])).map((u,i)=>`<div><img src="${esc(u)}" alt="Foto ${i+1}"><button type="button" class="btn btn-secondary btn-quitar-foto" data-id="${esc(x.id)}" data-indice="${i}" ${((Array.isArray(x.fotografias)&&x.fotografias.length?x.fotografias:(x.fotografia?[x.fotografia]:[])).length<=1)?'disabled title="Conserva al menos una fotografía."':''} style="font-size:.75rem;padding:.35rem">Quitar</button></div>`).join('')||'<span class="muted">Sin fotografías por ahora.</span>'}</div><form class="form-fotos-mascota" data-id="${esc(x.id)}" style="display:grid;gap:.6rem;margin-top:.8rem"><label>Agregar fotografías (JPG, PNG o WEBP; máximo 6 en total)<input type="file" name="fotografias" accept="image/jpeg,image/png,image/webp" multiple></label><button class="btn btn-primary" type="submit">Subir fotografías</button><p class="muted" role="status"></p></form></details>
+<div class="actions"><button type="button" class="btn danger btn-eliminar-mascota" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}" ${s.some(solicitud=>String(solicitud.mascotaId)===String(x.id))||x.estado==='Adoptado'?'disabled title="No se puede eliminar una mascota con historial de adopción."':''}>Eliminar mascota de prueba</button></div></article>`).join(''):'<p class="muted">Todavía no has publicado mascotas.</p>';;
 document.getElementById('listaSolicitudes').innerHTML=s.length?s.map(x=>`<article class="item"><h3>${esc(x.mascotaNombre||'Mascota')}</h3><p><b>Adoptante:</b> ${esc(x.nombre||x.nombreAdoptante)}</p><p><b>Teléfono:</b> ${esc(x.telefono)}</p><p><b>Motivo:</b> ${esc(x.razon||x.mensaje)}</p><p><b>Estado:</b> ${esc(x.estado)}</p>${x.estado==='Pendiente'?`<div class="actions"><button class="btn btn-primary" onclick="resolver('${esc(x.id)}','Aprobada')">Aprobar</button><button class="btn danger" onclick="resolver('${esc(x.id)}','Rechazada')">Rechazar</button></div>`:''}</article>`).join(''):'<p class="muted">Todavía no hay solicitudes para tus mascotas.</p>';
 }catch(e){document.getElementById('mensaje').innerHTML=`<p class="msg">${esc(e.message)}</p>`;}}
 document.getElementById('listaMascotas').addEventListener('submit', async (evento) => {
+  const formularioHistorial = evento.target.closest('.form-historial-medico');
+  if (formularioHistorial) {
+    evento.preventDefault(); const btn=formularioHistorial.querySelector('button'); const msg=formularioHistorial.querySelector('[role="status"]'); btn.disabled=true; msg.textContent='Guardando...';
+    try { const datos=Object.fromEntries(new FormData(formularioHistorial).entries()); const r=await fetch('/api/auth/refugio/mascotas/'+encodeURIComponent(formularioHistorial.dataset.id)+'/historial-medico',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)}); const d=await r.json(); if(!r.ok)throw new Error(d.error||'No se pudo guardar el registro.'); await cargar(); }
+    catch(err){msg.textContent=err.message;btn.disabled=false;} return;
+  }
+  const formularioFotos = evento.target.closest('.form-fotos-mascota');
+  if (formularioFotos) {
+    evento.preventDefault(); const btn=formularioFotos.querySelector('button'); const msg=formularioFotos.querySelector('[role="status"]'); const archivos=formularioFotos.querySelector('input[type="file"]').files; if(!archivos.length){msg.textContent='Selecciona al menos una fotografía.';return;} const fd=new FormData(); Array.from(archivos).forEach(f=>fd.append('fotografias',f)); btn.disabled=true;msg.textContent='Subiendo fotografías...';
+    try { const r=await fetch('/api/auth/refugio/mascotas/'+encodeURIComponent(formularioFotos.dataset.id)+'/fotografias',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudieron subir las fotografías.');await cargar(); }
+    catch(err){msg.textContent=err.message;btn.disabled=false;} return;
+  }
   const formulario = evento.target.closest('.form-editar-ficha');
   if (!formulario) return;
   evento.preventDefault();
@@ -102,5 +241,13 @@ document.getElementById('listaMascotas').addEventListener('submit', async (event
     boton.disabled = false;
   }
 });
+
+document.getElementById('listaMascotas').addEventListener('click', async evento => {
+  const quitar=evento.target.closest('.btn-quitar-foto');
+  if(quitar){if(!confirm('¿Retirar esta fotografía?'))return;quitar.disabled=true;try{const r=await fetch('/api/auth/refugio/mascotas/'+encodeURIComponent(quitar.dataset.id)+'/fotografias/'+encodeURIComponent(quitar.dataset.indice),{method:'DELETE'});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo retirar la fotografía.');await cargar();}catch(e){alert(e.message);quitar.disabled=false;}return;}
+  const eliminar=evento.target.closest('.btn-eliminar-mascota');
+  if(eliminar){const nombre=eliminar.dataset.nombre;const confirmacion=prompt(`Para eliminar esta mascota de prueba, escribe exactamente su nombre: ${nombre}`);if(confirmacion!==nombre){if(confirmacion!==null)alert('El nombre no coincide. No se eliminó ningún registro.');return;}eliminar.disabled=true;try{const r=await fetch('/api/mascotas/'+encodeURIComponent(eliminar.dataset.id),{method:'DELETE'});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo eliminar la mascota.');await cargar();}catch(e){alert(e.message);eliminar.disabled=false;}}
+});
+
 async function resolver(id,estado){if(!confirm(`¿${estado.toLowerCase()} esta solicitud?`))return;try{const r=await fetch('/api/auth/refugio/solicitudes/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({estado})}),d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo actualizar.');await cargar();}catch(e){alert(e.message);}}
 cargar();</script></body></html>

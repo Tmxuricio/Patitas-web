@@ -253,7 +253,9 @@
 
         }
 
-    </style>
+    .contactos-publicos{margin:.8rem 0 1.5rem;padding:1rem;background:#f8f7ff;border-radius:10px}.contactos-publicos>div{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}.contactos-publicos a{display:inline-block;padding:.5rem .75rem;border-radius:20px;background:#eeeafd;color:#5145a5;text-decoration:none}
+        @media(max-width:600px){.seccion-refugio{padding:1rem}.mapa-patitas{height:260px}.refugios-grid{grid-template-columns:1fr}}
+</style>
 
 </head>
 
@@ -285,7 +287,7 @@
 
                     <li><a href="solicitudes.html">Solicitudes</a></li>
 
-                    <li><a href="refugio.html" class="active">Refugios</a></li>
+                    <li><a href="refugios.html" class="active">Refugios</a></li>
 
                 </ul>
 
@@ -493,6 +495,7 @@
 
 
                 <h2 id="tituloDetalle">Información del refugio</h2>
+                <div id="contactoDetalleRefugio" class="contactos-publicos"></div>
 
 
 
@@ -615,6 +618,20 @@ const respuesta = await fetch(url);
 return await respuesta.json();
 
         }
+
+
+function contactosPublicosHTML(refugio) {
+  const enlaces=[];
+  const whatsapp=String(refugio.whatsapp||'').replace(/\D/g,'');
+  if(whatsapp) enlaces.push(`<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+  if(refugio.telefono) enlaces.push(`<a href="tel:${String(refugio.telefono).replace(/[^\d+]/g,'')}">Llamar</a>`);
+  const correo=refugio.correoContacto||refugio.correo;
+  if(correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) enlaces.push(`<a href="mailto:${encodeURIComponent(correo)}">Correo</a>`);
+  for(const [campo,nombre] of [['facebook','Facebook'],['instagram','Instagram'],['sitioWeb','Sitio web']]){
+    try{const u=new URL(String(refugio[campo]||''));if(u.protocol==='https:')enlaces.push(`<a href="${escaparHTML(u.href)}" target="_blank" rel="noopener noreferrer">${nombre}</a>`);}catch{}
+  }
+  return enlaces.length?`<strong>Contacto directo:</strong><div>${enlaces.join('')}</div>`:'<span>Este refugio aún no ha publicado medios de contacto adicionales.</span>';
+}
 
 
 
@@ -961,6 +978,7 @@ const [refugio, mascotas, solicitudes] = await Promise.all([
                 document.getElementById('tituloDetalle').textContent =
 
                     '🏡 ' + refugio.nombre;
+                document.getElementById('contactoDetalleRefugio').innerHTML = contactosPublicosHTML(refugio);
 
 
 
@@ -1011,8 +1029,11 @@ const [refugio, mascotas, solicitudes] = await Promise.all([
 
                             <p><strong>Edad:</strong> ${escaparHTML(mascota.edadDetalle || mascota.edad)}</p>
                             <p><strong>Sexo:</strong> ${escaparHTML(mascota.sexo || 'No especificado')}</p>
+                            <p><strong>Color:</strong> ${escaparHTML(mascota.color || 'No especificado')}</p>
+                            <p><strong>Pelaje:</strong> ${escaparHTML(mascota.pelaje || 'No especificado')}</p>
                             <p><strong>Salud:</strong> ${escaparHTML(mascota.estadoSalud || 'No especificado')}</p>
                             <p><strong>Vacunación:</strong> ${escaparHTML(mascota.vacunacion || 'No especificado')}</p>
+                            <p><strong>Desparasitación:</strong> ${escaparHTML(mascota.desparasitacion || 'No especificado')}</p>
                             <p><strong>Esterilización:</strong> ${escaparHTML(mascota.esterilizado || 'No especificado')}</p>
                             <p><strong>Personalidad:</strong> ${escaparHTML(mascota.personalidad || 'Sin información adicional')}</p>
                             <p><strong>Requisitos:</strong> ${escaparHTML(mascota.requisitosAdopcion || 'Consultar con el refugio')}</p>

@@ -1,6 +1,8 @@
 
 
 const express = require('express');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 
 const fs = require('fs');
 
@@ -16,6 +18,9 @@ const { pool, leerColeccion: leerColeccionDB, guardarColecciones, probarConexion
 
 
 const app = express();
+
+// Render funciona detrás de un proxy HTTPS. Se confía únicamente en el primer proxy.
+app.set('trust proxy', 1);
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -113,10 +118,29 @@ function refugioParaCliente(refugio) {
   return { ...refugio, ubicacion: direccion, direccionMapa: direccion };
 }
 
+function normalizarProductosApoyo(valor) {
+  const elementos = Array.isArray(valor)
+    ? valor
+    : String(valor ?? '').split(/[\n,;]+/);
+  const productos = [...new Set(elementos.map(x => String(x ?? '').trim()).filter(Boolean))];
+  if (productos.length > 8 || productos.some(x => x.length > 80)) {
+    const error = new Error('Registra hasta 8 productos sugeridos, con un máximo de 80 caracteres cada uno.');
+    error.statusCode = 400;
+    throw error;
+  }
+  return productos;
+}
+
 function fotografiasDeMascota(mascota) {
   const lista = Array.isArray(mascota?.fotografias) ? mascota.fotografias : [];
   const principal = mascota?.fotografia || mascota?.imagen || mascota?.foto || '';
   return [...new Set([principal, ...lista].filter(Boolean))].slice(0, 6);
+}
+
+// Los expedientes médicos son privados: nunca deben viajar en respuestas públicas.
+function mascotaParaClientePublica(mascota) {
+  const { historialMedico, fechaActualizacionMedica, ...datosPublicos } = mascota || {};
+  return datosPublicos;
 }
 
 // ==========================================
@@ -127,7 +151,61 @@ function fotografiasDeMascota(mascota) {
 
 
 
-app.use(express.json());
+// Cabeceras de seguridad. Se deja CSP para una fase posterior, después de revisar
+// todos los recursos externos (Leaflet, OpenStreetMap y Cloudinary) para no romper la interfaz.
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false,
+  // OpenStreetMap necesita recibir Referer desde páginas web.
+  // Esta política envía solo el origen al solicitar recursos de otro sitio.
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
+}));
+
+app.use(express.json({ limit: '100kb' }));
+
+// Limita peticiones que modifican datos a solicitudes iniciadas desde el mismo sitio.
+// Los formularios de Patitas usan fetch en el mismo dominio y envían Origin.
+function protegerContraCSRF(req, res, next) {
+  const metodosConCambios = ['POST', 'PUT', 'PATCH', 'DELETE'];
+  if (!req.path.startsWith('/api/') || !metodosConCambios.includes(req.method)) return next();
+
+  const origenEsperado = `${req.protocol}://${req.get('host')}`;
+  const origen = req.get('origin');
+  const referente = req.get('referer');
+  let origenRecibido = '';
+
+  try {
+    if (origen) origenRecibido = new URL(origen).origin;
+    else if (referente) origenRecibido = new URL(referente).origin;
+  } catch {
+    return res.status(403).json({ error: 'No se pudo verificar el origen de la solicitud.' });
+  }
+
+  if (!origenRecibido || origenRecibido !== origenEsperado) {
+    return res.status(403).json({ error: 'Solicitud bloqueada por seguridad. Recarga Patitas e inténtalo nuevamente.' });
+  }
+  next();
+}
+app.use(protegerContraCSRF);
+
+// Los intentos fallidos de acceso se limitan por dirección IP.
+const limiteLogin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { error: 'Demasiados intentos de inicio de sesión. Espera 15 minutos e inténtalo de nuevo.' }
+});
+
+// Evita registros automatizados masivos desde una misma dirección IP.
+const limiteRegistro = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Se alcanzó el límite de registros. Inténtalo nuevamente dentro de una hora.' }
+});
 
 
 // Carpeta para fotografías subidas.
@@ -360,7 +438,7 @@ function verificarContrasena(contrasena, sal, hashGuardado) {
 }
 
 // Crear cuenta para adoptante o vincular una cuenta a un refugio existente.
-app.post('/api/auth/registro', serializarEscrituras, async (req, res) => {
+app.post('/api/auth/registro', limiteRegistro, serializarEscrituras, async (req, res) => {
   try {
     const { rol, nombre, email, password, refugioId } = req.body || {};
     const correo = String(email || '').trim().toLowerCase();
@@ -398,7 +476,7 @@ app.post('/api/auth/registro', serializarEscrituras, async (req, res) => {
   } catch (error) { enviarError(res, error); }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', limiteLogin, async (req, res) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
@@ -444,7 +522,7 @@ app.get('/api/auth/favoritos', exigirRol('adoptante'), async (req, res) => {
     const usuario = (await leerJSON('usuarios')).find(u => String(u.id) === String(req.usuario.id));
     const ids = Array.isArray(usuario?.favoritos) ? usuario.favoritos.map(String) : [];
     const mascotas = (await leerJSON('mascotas')).filter(m => ids.includes(String(m.id)));
-    res.json({ ids, mascotas });
+    res.json({ ids, mascotas: mascotas.map(mascotaParaClientePublica) });
   } catch (error) { enviarError(res, error); }
 });
 
@@ -538,6 +616,133 @@ return crypto.randomUUID();
 }
 
 
+function errorDeSolicitud(mensaje) {
+  const error = new Error(mensaje);
+  error.statusCode = 400;
+  return error;
+}
+
+function validarUrlContacto(valor, nombreCampo) {
+  const texto = String(valor || '').trim();
+  if (!texto) return '';
+  if (texto.length > 300) throw errorDeSolicitud(`${nombreCampo} no puede superar 300 caracteres.`);
+  let url;
+  try { url = new URL(texto); } catch { throw errorDeSolicitud(`${nombreCampo} debe ser una URL completa que comience con https://.`); }
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw errorDeSolicitud(`${nombreCampo} debe usar HTTPS y no incluir credenciales.`);
+  }
+  return url.toString();
+}
+
+function parsearCSVPatitas(texto) {
+  const contenido = String(texto || '').replace(/^\uFEFF/, '');
+  if (!contenido.trim()) throw errorDeSolicitud('El archivo CSV está vacío.');
+  if (Buffer.byteLength(contenido, 'utf8') > 90000) throw errorDeSolicitud('El CSV supera el límite de 90 KB.');
+  const primeraLinea = contenido.split(/\r?\n/, 1)[0] || '';
+  const contarSeparadores = (linea, separador) => {
+    let dentro = false, total = 0;
+    for (let i = 0; i < linea.length; i++) {
+      if (linea[i] === '"') {
+        if (dentro && linea[i + 1] === '"') i++;
+        else dentro = !dentro;
+      } else if (!dentro && linea[i] === separador) total++;
+    }
+    return total;
+  };
+  const delimitador = contarSeparadores(primeraLinea, ';') > contarSeparadores(primeraLinea, ',') ? ';' : ',';
+  const filas = [];
+  let fila = [], campo = '', dentro = false;
+  for (let i = 0; i < contenido.length; i++) {
+    const c = contenido[i];
+    if (c === '"') {
+      if (dentro && contenido[i + 1] === '"') { campo += '"'; i++; }
+      else dentro = !dentro;
+    } else if (c === delimitador && !dentro) {
+      fila.push(campo); campo = '';
+    } else if ((c === '\n' || c === '\r') && !dentro) {
+      if (c === '\r' && contenido[i + 1] === '\n') i++;
+      fila.push(campo); campo = '';
+      if (fila.some(v => String(v).trim() !== '')) filas.push(fila);
+      fila = [];
+    } else campo += c;
+  }
+  fila.push(campo);
+  if (fila.some(v => String(v).trim() !== '')) filas.push(fila);
+  if (dentro) throw errorDeSolicitud('Hay comillas sin cerrar en el CSV.');
+  if (filas.length < 2) throw errorDeSolicitud('El CSV debe incluir encabezados y al menos una mascota.');
+  const normalizar = v => String(v || '').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const encabezados = filas[0].map(normalizar);
+  const alias = {
+    nombre: ['nombre'], especie: ['especie'], tamano: ['tamano'], etapa: ['etapa', 'etapadevida'],
+    edadanios: ['edadanios', 'anios', 'anos'], edadmeses: ['edadmeses', 'meses'], sexo: ['sexo'], color: ['color'],
+    pelaje: ['pelaje', 'tipodepelaje'], estadosalud: ['estadosalud', 'salud'], vacunacion: ['vacunacion'],
+    desparasitacion: ['desparasitacion'], esterilizado: ['esterilizado', 'esterilizacion'], personalidad: ['personalidad'],
+    descripcion: ['descripcion'], requisitosadopcion: ['requisitosadopcion', 'requisitos']
+  };
+  const indices = {};
+  for (const [campo, variantes] of Object.entries(alias)) {
+    indices[campo] = encabezados.findIndex(h => variantes.includes(h));
+  }
+  const requeridos = ['nombre','especie','tamano','edadanios','edadmeses','descripcion'];
+  const faltantes = requeridos.filter(c => indices[c] < 0);
+  if (faltantes.length) throw errorDeSolicitud(`Faltan columnas obligatorias: ${faltantes.join(', ')}.`);
+  const datos = filas.slice(1).map((valores, i) => {
+    const registro = { fila: i + 2 };
+    for (const campo of Object.keys(alias)) registro[campo] = indices[campo] >= 0 ? String(valores[indices[campo]] ?? '').trim() : '';
+    return registro;
+  });
+  if (datos.length > 100) throw errorDeSolicitud('Puedes importar un máximo de 100 mascotas por archivo.');
+  return datos;
+}
+
+function validarFilaCSVPatitas(fila, refugio) {
+  const errores = [];
+  const nombre = String(fila.nombre || '').trim();
+  const especie = String(fila.especie || '').trim();
+  const tamano = String(fila.tamano || '').trim();
+  const aniosTexto = String(fila.edadanios ?? '').trim();
+  const mesesTexto = String(fila.edadmeses ?? '').trim();
+  const descripcion = String(fila.descripcion || '').trim();
+  const opciones = {
+    sexo: ['Macho','Hembra','No especificado'],
+    pelaje: ['Corto','Mediano','Largo','Rizado','Sin pelo','No especificado'],
+    estadosalud: ['Saludable','En tratamiento','Condición especial','No especificado'],
+    vacunacion: ['Completa','Incompleta','Ninguna','No se sabe','No especificado','Al día','Pendiente'],
+    desparasitacion: ['Al día','Pendiente','No se sabe','No especificado'],
+    esterilizado: ['Sí','No','No se sabe','No especificado']
+  };
+  if (nombre.length < 2 || nombre.length > 60) errores.push('nombre: usa entre 2 y 60 caracteres');
+  if (!['Perro','Gato'].includes(especie)) errores.push('especie: debe ser Perro o Gato');
+  if (!['Pequeño','Mediano','Grande'].includes(tamano)) errores.push('tamano: debe ser Pequeño, Mediano o Grande');
+  if (!/^\d+$/.test(aniosTexto) || !/^\d+$/.test(mesesTexto)) errores.push('edad: indica años y meses con números');
+  const anios = Number(aniosTexto), meses = Number(mesesTexto);
+  if (/^\d+$/.test(aniosTexto) && (anios < 0 || anios > 40)) errores.push('edadAnios: debe estar entre 0 y 40');
+  if (/^\d+$/.test(mesesTexto) && (meses < 0 || meses > 11)) errores.push('edadMeses: debe estar entre 0 y 11');
+  if (descripcion.length < 5 || descripcion.length > 500) errores.push('descripcion: usa entre 5 y 500 caracteres');
+  for (const [campo, valores] of Object.entries(opciones)) {
+    if (fila[campo] && !valores.includes(fila[campo])) errores.push(`${campo}: valor no válido (${valores.join(' / ')})`);
+  }
+  if (String(fila.color || '').length > 50) errores.push('color: máximo 50 caracteres');
+  if (String(fila.personalidad || '').length > 300) errores.push('personalidad: máximo 300 caracteres');
+  if (String(fila.requisitosadopcion || '').length > 300) errores.push('requisitosAdopcion: máximo 300 caracteres');
+  if (errores.length) return { fila: fila.fila, errores };
+  const totalMeses = anios * 12 + meses;
+  const etapa = String(fila.etapa || '').trim() || (totalMeses < 12 ? 'Cachorro' : totalMeses < 96 ? 'Adulto' : 'Senior');
+  if (!['Cachorro','Adulto','Senior'].includes(etapa)) return { fila: fila.fila, errores: ['etapa: debe ser Cachorro, Adulto o Senior'] };
+  const edadDetalle = `${anios} ${anios === 1 ? 'año' : 'años'} y ${meses} ${meses === 1 ? 'mes' : 'meses'}`;
+  return { fila: fila.fila, errores: [], mascota: {
+    id: generarId(), nombre, especie, tamano, edad: etapa, descripcion,
+    sexo: fila.sexo || 'No especificado', edadAnios: anios, edadMeses: meses, edadMesesTotal: totalMeses, edadDetalle,
+    color: fila.color || '', pelaje: fila.pelaje || 'No especificado', estadoSalud: fila.estadosalud || 'No especificado',
+    vacunacion: fila.vacunacion || 'No especificado', desparasitacion: fila.desparasitacion || 'No especificado',
+    esterilizado: fila.esterilizado || 'No especificado', personalidad: fila.personalidad || '',
+    requisitosAdopcion: fila.requisitosadopcion || '', refugioId: refugio.id, refugioNombre: refugio.nombre,
+    fotografia: '', fotografias: [], fotografiaPublicId: '', fotografiasPublicIds: [], historialMedico: [],
+    estado: 'Activo', fechaRegistro: new Date().toISOString()
+  }};
+}
+
+
 
 function buscarPorId(lista, id) {
 
@@ -552,17 +757,11 @@ return lista.find(
 
 
 function enviarError(res, error, codigo = 500) {
-
-  console.error(error);
-
-
-
-return res.status(codigo).json({
-
-    error: error.message || 'Ocurrió un error en el servidor.'
-
-  });
-
+  console.error('Error en Patitas:', error?.stack || error);
+  const mensaje = codigo >= 500
+    ? 'Ocurrió un error interno. Inténtalo nuevamente más tarde.'
+    : (error?.message || 'No se pudo procesar la solicitud.');
+  return res.status(codigo).json({ error: mensaje });
 }
 
 
@@ -708,7 +907,7 @@ app.get('/api/mascotas', async (req, res) => {
 
   try {
 
-    res.json(await leerJSON('mascotas'));
+    res.json((await leerJSON('mascotas')).map(mascotaParaClientePublica));
 
   } catch (error) {
 
@@ -733,8 +932,8 @@ app.post('/api/mascotas', exigirRol('refugio'), serializarEscrituras, (req, res,
   try {
     const {
       nombre, especie, tamano, edad, descripcion, refugioId,
-      sexo, edadDetalle, estadoSalud, vacunacion, esterilizado,
-      personalidad, requisitosAdopcion
+      sexo, edadDetalle, edadAnios, edadMeses, color, pelaje, estadoSalud, vacunacion,
+      desparasitacion, esterilizado, personalidad, requisitosAdopcion, productosApoyo
     } = req.body || {};
 
     if (archivosFoto.length > 6) {
@@ -743,15 +942,19 @@ app.post('/api/mascotas', exigirRol('refugio'), serializarEscrituras, (req, res,
 
     const opcionesMascota = {
       sexo: ['Macho', 'Hembra', 'No especificado'],
+      pelaje: ['Corto', 'Mediano', 'Largo', 'Rizado', 'Sin pelo', 'No especificado'],
       estadoSalud: ['Saludable', 'En tratamiento', 'Condición especial', 'No especificado'],
-      vacunacion: ['Al día', 'Pendiente', 'No se sabe', 'No especificado'],
+      vacunacion: ['Completa', 'Incompleta', 'Ninguna', 'No se sabe', 'No especificado', 'Al día', 'Pendiente'],
+      desparasitacion: ['Al día', 'Pendiente', 'No se sabe', 'No especificado'],
       esterilizado: ['Sí', 'No', 'No se sabe', 'No especificado']
     };
     const datosComplementarios = {
       sexo: String(sexo || 'No especificado').trim(),
-      edadDetalle: String(edadDetalle || '').trim(),
+      color: String(color || '').trim(),
+      pelaje: String(pelaje || 'No especificado').trim(),
       estadoSalud: String(estadoSalud || 'No especificado').trim(),
       vacunacion: String(vacunacion || 'No especificado').trim(),
+      desparasitacion: String(desparasitacion || 'No especificado').trim(),
       esterilizado: String(esterilizado || 'No especificado').trim(),
       personalidad: String(personalidad || '').trim(),
       requisitosAdopcion: String(requisitosAdopcion || '').trim()
@@ -760,11 +963,41 @@ app.post('/api/mascotas', exigirRol('refugio'), serializarEscrituras, (req, res,
     if (Object.entries(opcionesMascota).some(([campo, valores]) => !valores.includes(datosComplementarios[campo]))) {
       return res.status(400).json({ error: 'Uno de los datos complementarios de la mascota no es válido.' });
     }
-    if (datosComplementarios.edadDetalle.length > 40 || datosComplementarios.personalidad.length > 300 || datosComplementarios.requisitosAdopcion.length > 300) {
-      return res.status(400).json({ error: 'La edad detallada admite 40 caracteres y la personalidad/requisitos hasta 300 caracteres.' });
+
+    let edadAniosNumero = null;
+    let edadMesesNumero = null;
+    let edadMesesTotal = null;
+    let edadDetalleTexto = String(edadDetalle || '').trim();
+    const aniosTexto = String(edadAnios ?? '').trim();
+    const mesesTexto = String(edadMeses ?? '').trim();
+    if (aniosTexto !== '' || mesesTexto !== '') {
+      if (!/^\d+$/.test(aniosTexto) || !/^\d+$/.test(mesesTexto)) {
+        return res.status(400).json({ error: 'La edad debe indicarse con años y meses numéricos.' });
+      }
+      edadAniosNumero = Number(aniosTexto);
+      edadMesesNumero = Number(mesesTexto);
+      if (!Number.isSafeInteger(edadAniosNumero) || edadAniosNumero < 0 || edadAniosNumero > 40 ||
+          !Number.isSafeInteger(edadMesesNumero) || edadMesesNumero < 0 || edadMesesNumero > 11) {
+        return res.status(400).json({ error: 'La edad debe estar entre 0 y 40 años, y entre 0 y 11 meses.' });
+      }
+      edadMesesTotal = edadAniosNumero * 12 + edadMesesNumero;
+      edadDetalleTexto = `${edadAniosNumero} ${edadAniosNumero === 1 ? 'año' : 'años'} y ${edadMesesNumero} ${edadMesesNumero === 1 ? 'mes' : 'meses'}`;
     }
-    if (!nombre || !String(nombre).trim() || !especie || !refugioId) {
-      return res.status(400).json({ error: 'El nombre, la especie y el refugio son obligatorios.' });
+
+    if (edadDetalleTexto.length > 40 || datosComplementarios.color.length > 50 ||
+        datosComplementarios.personalidad.length > 300 || datosComplementarios.requisitosAdopcion.length > 300) {
+      return res.status(400).json({ error: 'La edad detallada admite 40 caracteres, el color 50 y la personalidad/requisitos 300.' });
+    }
+
+    const nombreLimpio = String(nombre || '').trim();
+    const descripcionLimpia = String(descripcion || '').trim();
+    const valoresEspecie = ['Perro', 'Gato'];
+    const valoresTamano = ['Pequeño', 'Mediano', 'Grande'];
+    const valoresEtapa = ['Cachorro', 'Adulto', 'Senior'];
+    if (nombreLimpio.length < 2 || nombreLimpio.length > 60 ||
+        !valoresEspecie.includes(especie) || !valoresTamano.includes(tamano) ||
+        !valoresEtapa.includes(edad) || descripcionLimpia.length < 5 || descripcionLimpia.length > 500 || !refugioId) {
+      return res.status(400).json({ error: 'Revisa el nombre, especie, tamaño, etapa de vida, descripción y refugio.' });
     }
 
     const refugios = await leerJSON('refugios');
@@ -783,18 +1016,25 @@ app.post('/api/mascotas', exigirRol('refugio'), serializarEscrituras, (req, res,
     const mascotas = await leerJSON('mascotas');
     const nuevaMascota = {
       id: generarId(),
-      nombre: nombre.trim(),
+      nombre: nombreLimpio,
       especie,
       tamano: tamano || 'No especificado',
       edad: edad || 'No especificada',
-      descripcion: String(descripcion || '').trim(),
+      descripcion: descripcionLimpia,
       sexo: datosComplementarios.sexo,
-      edadDetalle: datosComplementarios.edadDetalle,
+      edadAnios: edadAniosNumero,
+      edadMeses: edadMesesNumero,
+      edadMesesTotal,
+      edadDetalle: edadDetalleTexto,
+      color: datosComplementarios.color,
+      pelaje: datosComplementarios.pelaje,
       estadoSalud: datosComplementarios.estadoSalud,
       vacunacion: datosComplementarios.vacunacion,
+      desparasitacion: datosComplementarios.desparasitacion,
       esterilizado: datosComplementarios.esterilizado,
       personalidad: datosComplementarios.personalidad,
       requisitosAdopcion: datosComplementarios.requisitosAdopcion,
+      productosApoyo: normalizarProductosApoyo(productosApoyo),
       refugioId: refugio.id,
       refugioNombre: refugio.nombre,
       fotografia: urlsFotografias[0] || '',
@@ -810,7 +1050,7 @@ app.post('/api/mascotas', exigirRol('refugio'), serializarEscrituras, (req, res,
     res.status(201).json({ mensaje: 'Mascota registrada correctamente.', mascota: nuevaMascota });
   } catch (error) {
     await eliminarRecursosCloudinary(recursosCloudinary.map(r => r.publicId));
-    enviarError(res, error);
+    enviarError(res, error, error.statusCode || 500);
   }
 });
 
@@ -849,6 +1089,11 @@ return res.status(404).json({
     }
 
     const mascotaEliminada = mascotas[indice];
+    if (mascotaEliminada.estado === 'Adoptado') return res.status(409).json({ error: 'No se puede eliminar una mascota que ya fue adoptada.' });
+    const solicitudesMascota = (await leerJSON('solicitudes')).filter(s => String(s.mascotaId) === String(mascotaEliminada.id));
+    if (solicitudesMascota.length) {
+      return res.status(409).json({ error: 'No se puede eliminar esta mascota porque ya tiene solicitudes o historial de adopción. Puedes conservarla como Adoptada o consultar al administrador.' });
+    }
     mascotas.splice(indice, 1);
     await guardarJSON('mascotas', mascotas);
     const idsFotos = Array.isArray(mascotaEliminada.fotografiasPublicIds)
@@ -1325,8 +1570,10 @@ app.patch('/api/auth/refugio/mascotas/:id/ficha', exigirRol('refugio'), serializ
     const datos = req.body || {};
     const opciones = {
       sexo: ['Macho', 'Hembra', 'No especificado'],
+      pelaje: ['Corto', 'Mediano', 'Largo', 'Rizado', 'Sin pelo', 'No especificado'],
       estadoSalud: ['Saludable', 'En tratamiento', 'Condición especial', 'No especificado'],
-      vacunacion: ['Al día', 'Pendiente', 'No se sabe', 'No especificado'],
+      vacunacion: ['Completa', 'Incompleta', 'Ninguna', 'No se sabe', 'No especificado', 'Al día', 'Pendiente'],
+      desparasitacion: ['Al día', 'Pendiente', 'No se sabe', 'No especificado'],
       esterilizado: ['Sí', 'No', 'No se sabe', 'No especificado']
     };
     for (const [campo, valores] of Object.entries(opciones)) {
@@ -1335,20 +1582,47 @@ app.patch('/api/auth/refugio/mascotas/:id/ficha', exigirRol('refugio'), serializ
       mascota[campo] = valor;
     }
 
-    const edadDetalle = String(datos.edadDetalle || '').trim();
     const personalidad = String(datos.personalidad || '').trim();
     const requisitosAdopcion = String(datos.requisitosAdopcion || '').trim();
-    if (edadDetalle.length > 40 || personalidad.length > 300 || requisitosAdopcion.length > 300) {
-      return res.status(400).json({ error: 'La edad detallada admite 40 caracteres y la personalidad/requisitos hasta 300 caracteres.' });
+    const color = String(datos.color || '').trim();
+    if (color.length > 50 || personalidad.length > 300 || requisitosAdopcion.length > 300) {
+      return res.status(400).json({ error: 'El color admite hasta 50 caracteres y la personalidad/requisitos hasta 300 caracteres.' });
     }
-    mascota.edadDetalle = edadDetalle;
+    mascota.color = color;
+
+    const aniosTexto = String(datos.edadAnios ?? '').trim();
+    const mesesTexto = String(datos.edadMeses ?? '').trim();
+    const edadDetalleAnterior = String(datos.edadDetalle || '').trim();
+    if (edadDetalleAnterior.length > 40) {
+      return res.status(400).json({ error: 'La edad aproximada admite hasta 40 caracteres.' });
+    }
+    if (aniosTexto !== '' || mesesTexto !== '') {
+      if (!/^\d+$/.test(aniosTexto) || !/^\d+$/.test(mesesTexto)) {
+        return res.status(400).json({ error: 'La edad debe indicarse con años y meses numéricos.' });
+      }
+      const anios = Number(aniosTexto);
+      const meses = Number(mesesTexto);
+      if (!Number.isSafeInteger(anios) || anios < 0 || anios > 40 || !Number.isSafeInteger(meses) || meses < 0 || meses > 11) {
+        return res.status(400).json({ error: 'La edad debe estar entre 0 y 40 años, y entre 0 y 11 meses.' });
+      }
+      mascota.edadAnios = anios;
+      mascota.edadMeses = meses;
+      mascota.edadMesesTotal = anios * 12 + meses;
+      mascota.edadDetalle = `${anios} ${anios === 1 ? 'año' : 'años'} y ${meses} ${meses === 1 ? 'mes' : 'meses'}`;
+    } else if (Object.prototype.hasOwnProperty.call(datos, 'edadDetalle')) {
+      mascota.edadDetalle = edadDetalleAnterior;
+      delete mascota.edadAnios;
+      delete mascota.edadMeses;
+      delete mascota.edadMesesTotal;
+    }
     mascota.personalidad = personalidad;
     mascota.requisitosAdopcion = requisitosAdopcion;
+    mascota.productosApoyo = normalizarProductosApoyo(datos.productosApoyo);
     mascota.fechaActualizacionFicha = new Date().toISOString();
     await guardarJSON('mascotas', mascotas);
     res.json({ mensaje: 'La ficha de la mascota se actualizó correctamente.', mascota });
   } catch (error) {
-    enviarError(res, error);
+    enviarError(res, error, error.statusCode || 500);
   }
 });
 
@@ -1425,6 +1699,91 @@ app.delete('/api/auth/refugio/mascotas/:id/fotografias/:indice', exigirRol('refu
     }
     res.json({ mensaje: 'Fotografía retirada.', fotografias: actuales });
   } catch (error) { enviarError(res, error); }
+});
+
+// El refugio administra sus propios medios de contacto públicos.
+app.patch('/api/auth/refugio/contacto', exigirRol('refugio'), serializarEscrituras, async (req, res) => {
+  try {
+    const refugios = await leerJSON('refugios');
+    const refugio = buscarPorId(refugios, req.usuario.refugioId);
+    if (!refugio) return res.status(404).json({ error: 'No se encontró el refugio vinculado a tu cuenta.' });
+    const datos = req.body || {};
+    const whatsapp = String(datos.whatsapp || '').replace(/\D/g, '');
+    const correo = String(datos.correoContacto || '').trim().toLowerCase();
+    if (whatsapp && !/^\d{10,15}$/.test(whatsapp)) return res.status(400).json({ error: 'WhatsApp debe incluir de 10 a 15 dígitos, con lada de país si corresponde.' });
+    if (correo && (correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo))) return res.status(400).json({ error: 'Escribe un correo de contacto válido.' });
+    refugio.whatsapp = whatsapp;
+    refugio.correoContacto = correo;
+    refugio.facebook = validarUrlContacto(datos.facebook, 'Facebook');
+    refugio.instagram = validarUrlContacto(datos.instagram, 'Instagram');
+    refugio.sitioWeb = validarUrlContacto(datos.sitioWeb, 'Sitio web');
+    const instruccionesApoyo = String(datos.instruccionesApoyo || '').trim();
+    if (instruccionesApoyo.length > 600) return res.status(400).json({ error: 'Las instrucciones de apoyo admiten hasta 600 caracteres.' });
+    refugio.instruccionesApoyo = instruccionesApoyo;
+    refugio.fechaActualizacionContacto = new Date().toISOString();
+    await guardarJSON('refugios', refugios);
+    res.json({ mensaje: 'Los datos de contacto se actualizaron correctamente.', refugio: refugioParaCliente(refugio) });
+  } catch (error) { enviarError(res, error, error.statusCode || 500); }
+});
+
+// Agregar una entrada al expediente médico. Solo el refugio propietario puede hacerlo.
+app.post('/api/auth/refugio/mascotas/:id/historial-medico', exigirRol('refugio'), serializarEscrituras, async (req, res) => {
+  try {
+    const mascotas = await leerJSON('mascotas');
+    const mascota = buscarPorId(mascotas, req.params.id);
+    if (!mascota) return res.status(404).json({ error: 'Mascota no encontrada.' });
+    if (String(mascota.refugioId) !== String(req.usuario.refugioId)) return res.status(403).json({ error: 'No puedes modificar el expediente de otra mascota.' });
+    const datos = req.body || {};
+    const tipos = ['Vacunación','Desparasitación','Consulta veterinaria','Tratamiento','Otro'];
+    const tipo = String(datos.tipo || '').trim();
+    const fecha = String(datos.fecha || '').trim();
+    const proximaFecha = String(datos.proximaFecha || '').trim();
+    const detalle = String(datos.detalle || '').trim();
+    const observaciones = String(datos.observaciones || '').trim();
+    const esFecha = v => { if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false; const d = new Date(`${v}T00:00:00.000Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === v; };
+    if (!tipos.includes(tipo)) return res.status(400).json({ error: 'Selecciona un tipo de registro médico válido.' });
+    if (!esFecha(fecha)) return res.status(400).json({ error: 'Indica una fecha válida.' });
+    if (proximaFecha && !esFecha(proximaFecha)) return res.status(400).json({ error: 'La próxima fecha no es válida.' });
+    if (proximaFecha && proximaFecha < fecha) return res.status(400).json({ error: 'La próxima fecha no puede ser anterior al registro.' });
+    if (detalle.length < 2 || detalle.length > 160 || observaciones.length > 700) return res.status(400).json({ error: 'El detalle debe tener 2 a 160 caracteres y las observaciones máximo 700.' });
+    const historial = Array.isArray(mascota.historialMedico) ? mascota.historialMedico : [];
+    if (historial.length >= 100) return res.status(409).json({ error: 'El expediente alcanzó el máximo de 100 registros.' });
+    const registro = { id: generarId(), tipo, fecha, proximaFecha, detalle, observaciones, creadoEn: new Date().toISOString(), creadoPor: String(req.usuario.id) };
+    mascota.historialMedico = [...historial, registro].sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+    mascota.fechaActualizacionMedica = new Date().toISOString();
+    await guardarJSON('mascotas', mascotas);
+    res.status(201).json({ mensaje: 'Registro agregado al expediente médico.', registro, historialMedico: mascota.historialMedico });
+  } catch (error) { enviarError(res, error); }
+});
+
+// Validar una importación CSV antes de guardar cualquier mascota.
+app.post('/api/auth/refugio/mascotas/importar/validar', exigirRol('refugio'), async (req, res) => {
+  try {
+    const refugio = buscarPorId(await leerJSON('refugios'), req.usuario.refugioId);
+    if (!refugio) return res.status(404).json({ error: 'No se encontró el refugio vinculado a tu cuenta.' });
+    const filas = parsearCSVPatitas(req.body?.csv);
+    const validaciones = filas.map(f => validarFilaCSVPatitas(f, refugio));
+    const errores = validaciones.filter(v => v.errores.length).map(v => ({ fila: v.fila, errores: v.errores }));
+    res.json({ total: filas.length, validas: validaciones.length - errores.length, invalidas: errores.length, errores: errores.slice(0, 40), puedeImportar: errores.length === 0 });
+  } catch (error) { enviarError(res, error, error.statusCode || 500); }
+});
+
+// Guardar en una sola escritura las filas ya validadas; nunca asigna fotografías desde CSV.
+app.post('/api/auth/refugio/mascotas/importar', exigirRol('refugio'), serializarEscrituras, async (req, res) => {
+  try {
+    if (req.body?.confirmacion !== 'IMPORTAR') return res.status(400).json({ error: 'Falta confirmar la importación.' });
+    const refugio = buscarPorId(await leerJSON('refugios'), req.usuario.refugioId);
+    if (!refugio) return res.status(404).json({ error: 'No se encontró el refugio vinculado a tu cuenta.' });
+    const filas = parsearCSVPatitas(req.body?.csv);
+    const validaciones = filas.map(f => validarFilaCSVPatitas(f, refugio));
+    const errores = validaciones.filter(v => v.errores.length);
+    if (errores.length) return res.status(400).json({ error: 'No se guardó ninguna mascota porque el archivo contiene errores.', errores: errores.slice(0,40).map(v => ({ fila:v.fila, errores:v.errores })) });
+    const mascotas = await leerJSON('mascotas');
+    const nuevas = validaciones.map(v => v.mascota);
+    mascotas.push(...nuevas);
+    await guardarJSON('mascotas', mascotas);
+    res.status(201).json({ mensaje: `Se importaron ${nuevas.length} mascotas. Puedes agregar sus fotografías desde el panel.`, importadas: nuevas.length });
+  } catch (error) { enviarError(res, error, error.statusCode || 500); }
 });
 
 // Actualizar la ubicación exacta del refugio asociado a la sesión.
@@ -1531,7 +1890,7 @@ const mascotasDelRefugio = mascotas.filter(m =>
 
 
 
-    res.json(mascotasDelRefugio);
+    res.json(mascotasDelRefugio.map(mascotaParaClientePublica));
 
 
 
@@ -1651,6 +2010,8 @@ app.get('/acceso.html', (req, res) => res.sendFile(path.join(__dirname, 'acceso.
 app.get('/mascotas.html', (req, res) => res.sendFile(path.join(__dirname, 'mascotas.html')));
 app.get('/estilos.css', (req, res) => res.sendFile(path.join(__dirname, 'estilos.css')));
 app.get('/script.js', (req, res) => res.sendFile(path.join(__dirname, 'script.js')));
+app.get('/refugios.html', (req, res) => res.sendFile(path.join(__dirname, 'refugio.html')));
+app.get('/plantilla-mascotas.csv', exigirRol('refugio'), (req, res) => res.sendFile(path.join(__dirname, 'plantilla-mascotas.csv')));
 
 // Endpoint de salud para comprobar que el servicio está activo en la nube.
 app.get('/healthz', async (req, res) => {
@@ -1672,6 +2033,21 @@ app.use((req, res, next) => {
     return res.status(404).json({ error: 'Recurso no encontrado.' });
   }
   next();
+});
+
+// Manejo centralizado de errores (por ejemplo, archivos demasiado grandes).
+// Evita que Express devuelva trazas internas o detalles del servidor al navegador.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  console.error('Error no controlado en Patitas:', error?.stack || error);
+
+  if (error?.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'La fotografía supera el límite permitido de 5 MB.' });
+  }
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({ error: 'No se pudo procesar el archivo enviado.' });
+  }
+  return res.status(500).json({ error: 'Ocurrió un error interno. Inténtalo nuevamente más tarde.' });
 });
 
 // ==========================================

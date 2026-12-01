@@ -1,0 +1,12 @@
+PATITAS — INSTRUCCIONES
+
+Lee LEEME_PRIMERO.md para conocer los cambios incluidos y los pasos de instalación.
+
+Se necesita Node.js 22, Neon PostgreSQL y Cloudinary. Crea tu archivo .env a partir de .env.example; no compartas ese archivo.
+
+Comandos:
+  npm install
+  npm run check
+  npm start
+
+La aplicación abre en http://localhost:3000.

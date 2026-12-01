@@ -214,9 +214,29 @@
     .miniaturas-fotos img{display:block;width:54px;height:48px;object-fit:cover;border-radius:6px}
     .acciones-tarjeta{display:flex;gap:.55rem;margin-top:1rem}
     .acciones-tarjeta .btn{flex:1;padding:.65rem .8rem}
+
+    .filtros-avanzados{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid #eee}
+    .filtros-avanzados summary{cursor:pointer;color:var(--primary-color);font-weight:700;padding:.35rem 0}
+    .filtros-avanzados-grid{margin-top:1rem}
+    .contador-resultados{margin:0 0 .8rem;color:#636e72;font-size:.95rem}
+    .controles-catalogo{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin:0 0 1rem}
+    .controles-catalogo .etiqueta-vista{font-weight:600;color:#636e72}
+    .controles-carrusel{display:flex;align-items:center;justify-content:center;gap:1rem;margin:0 0 1rem}
+    .controles-carrusel[hidden]{display:none!important}
+    .controles-carrusel button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .contador-carrusel{min-width:72px;text-align:center;font-weight:700;color:#636e72}
+    .grid-cards .slide-mascota{display:contents}
+    .grid-cards.modo-carrusel{display:flex;overflow-x:auto;gap:0;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;padding:.25rem .15rem 1rem;scrollbar-width:thin}
+    .grid-cards.modo-carrusel .slide-mascota{display:flex;flex:0 0 100%;box-sizing:border-box;justify-content:center;scroll-snap-align:start}
+    .grid-cards.modo-carrusel .slide-mascota .card{width:100%;max-width:680px;box-sizing:border-box}
+    @media(max-width:600px){.controles-catalogo{justify-content:center}.controles-carrusel{gap:.6rem}.grid-cards.modo-carrusel .slide-mascota .card{padding:1.2rem}}
     .btn-favorito{background:#fff0f5;color:#a61e4d;border:1px solid #f3c2d4}
     .btn-favorito.guardada{background:#ffe3ec;color:#a61e4d}
     @media(max-width:600px){.contenedor-filtros{grid-template-columns:1fr}.foto-principal{height:210px}.contenido-modal{padding:1.2rem;max-height:90vh;overflow:auto}main{padding:0 1rem}.nav-container{align-items:flex-start;flex-direction:column}nav ul{gap:.55rem;flex-wrap:wrap}}
+    .contactos-publicos{margin-top:.8rem;padding:.8rem;background:#f8f7ff;border-radius:10px}.contactos-publicos>div{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}.contactos-publicos a{font-size:.88rem;text-decoration:none;background:#eeeafd;color:#5145a5;padding:.45rem .65rem;border-radius:18px}
+    .bloque-apoyo{margin-top:1rem;padding:1rem;border:1px solid #e7e2fb;border-radius:12px;background:#fbfaff;text-align:left}.bloque-apoyo h4{margin:0 0 .5rem;color:var(--primary-color)}.lista-productos-apoyo{display:flex;gap:.4rem;flex-wrap:wrap;padding:0;margin:.6rem 0;list-style:none}.lista-productos-apoyo li{font-size:.86rem;background:#eeeafd;color:#5145a5;border-radius:18px;padding:.35rem .65rem}.bloque-apoyo p{font-size:.9rem;margin:.4rem 0}.visor-foto{display:none;position:fixed;inset:0;z-index:3000;background:rgba(15,15,25,.92);padding:2vh 2vw;align-items:center;justify-content:center;overflow:auto}.visor-foto.visible{display:flex}.visor-foto-contenido{width:min(1100px,96vw);max-height:96vh;overflow:auto;background:#fff;border-radius:14px;padding:1rem;position:relative;text-align:center}.visor-foto-cerrar{position:sticky;float:right;top:0;border:0;border-radius:50%;width:42px;height:42px;background:#eee;font-size:1.8rem;cursor:pointer;z-index:2}.visor-foto img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:.4rem auto 1rem;border-radius:10px;background:#f5f4fa}.visor-foto h3{color:var(--primary-color);margin:.4rem}.visor-foto p{margin:.4rem auto;max-width:850px}.foto-principal{cursor:zoom-in}.boton-apoyo{display:inline-block;margin-top:.4rem;text-decoration:none}
+    @media(max-width:600px){.filtros{padding:1rem}.contenedor-filtros{grid-template-columns:1fr}.card{padding:1rem}.foto-mascota{height:210px}.visor-foto{padding:1vh 1vw}.visor-foto-contenido{padding:.7rem}.visor-foto img{max-height:60vh}}
+
 </style>
 
 </head>
@@ -236,6 +256,7 @@
         <ul id="menuMascotas" style="display:flex;align-items:center;list-style:none;gap:1rem;flex-wrap:wrap;">
           <li><a href="index.html">Inicio</a></li>
           <li><a href="mascotas.html" class="active">Mascotas</a></li>
+          <li><a href="refugios.html">Refugios</a></li>
           <li data-refugio-only hidden><a href="publicar.html" class="btn btn-primary" style="padding:.5rem 1rem;">Publicar mascota</a></li>
           <li data-session-only hidden><a id="linkPanelMascotas" href="panel-adoptante.html">Mi panel</a></li>
           <li data-guest-only><a href="acceso.html">Iniciar sesión</a></li>
@@ -354,6 +375,104 @@
 
       </div>
 
+      <details class="filtros-avanzados">
+        <summary>Más filtros de búsqueda</summary>
+        <div class="contenedor-filtros filtros-avanzados-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroEdadRango">Edad aproximada:</label>
+            <select id="filtroEdadRango">
+              <option value="todos">Cualquier edad</option>
+              <option value="0-5">De 0 a 5 meses</option>
+              <option value="6-11">De 6 a 11 meses</option>
+              <option value="12-35">De 1 a menos de 3 años</option>
+              <option value="36-83">De 3 a menos de 7 años</option>
+              <option value="84+">7 años o más</option>
+              <option value="sin-dato">Sin edad numérica registrada</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroSexo">Sexo:</label>
+            <select id="filtroSexo">
+              <option value="todos">Cualquier sexo</option>
+              <option value="Macho">Macho</option>
+              <option value="Hembra">Hembra</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroColor">Color:</label>
+            <input type="search" id="filtroColor" maxlength="50" placeholder="Ej. café, negro, blanco">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroPelaje">Tipo de pelaje:</label>
+            <select id="filtroPelaje">
+              <option value="todos">Cualquier pelaje</option>
+              <option value="Corto">Corto</option>
+              <option value="Mediano">Mediano</option>
+              <option value="Largo">Largo</option>
+              <option value="Rizado">Rizado</option>
+              <option value="Sin pelo">Sin pelo</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroVacunacion">Vacunación:</label>
+            <select id="filtroVacunacion">
+              <option value="todos">Cualquier estado</option>
+              <option value="Completa">Completa</option>
+              <option value="Incompleta">Incompleta</option>
+              <option value="Ninguna">Ninguna</option>
+              <option value="Al día">Al día</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="No se sabe">No se sabe</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroDesparasitacion">Desparasitación:</label>
+            <select id="filtroDesparasitacion">
+              <option value="todos">Cualquier estado</option>
+              <option value="Al día">Al día</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="No se sabe">No se sabe</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroEsterilizado">Esterilización:</label>
+            <select id="filtroEsterilizado">
+              <option value="todos">Cualquier estado</option>
+              <option value="Sí">Sí</option>
+              <option value="No">No</option>
+              <option value="No se sabe">No se sabe</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroEstadoSalud">Estado de salud:</label>
+            <select id="filtroEstadoSalud">
+              <option value="todos">Cualquier estado</option>
+              <option value="Saludable">Saludable</option>
+              <option value="En tratamiento">En tratamiento</option>
+              <option value="Condición especial">Condición especial</option>
+              <option value="No especificado">No especificado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filtroPersonalidad">Personalidad:</label>
+            <input type="search" id="filtroPersonalidad" maxlength="100" placeholder="Ej. tranquilo, juguetón">
+          </div>
+        </div>
+      </details>
+
     </section>
 
 
@@ -365,6 +484,20 @@
       <p id="mensajeMapaAdoptante" class="ayuda-mapa-adoptante" role="status">Cargando ubicaciones de refugios...</p>
     </section>
 
+    <p class="contador-resultados" id="contadorResultados" aria-live="polite">Cargando resultados...</p>
+
+    <div class="controles-catalogo" role="group" aria-label="Cambiar la vista del catálogo">
+      <span class="etiqueta-vista">Mostrar como:</span>
+      <button type="button" id="vistaTarjetas" class="btn btn-primary" aria-pressed="true">Tarjetas</button>
+      <button type="button" id="vistaCarrusel" class="btn btn-secondary" aria-pressed="false">Carrusel</button>
+    </div>
+
+    <div class="controles-carrusel" id="controlesCarrusel" hidden>
+      <button type="button" id="anteriorMascota" class="btn btn-secondary" disabled>← Anterior</button>
+      <span class="contador-carrusel" id="contadorCarrusel" aria-live="polite">1 de 1</span>
+      <button type="button" id="siguienteMascota" class="btn btn-primary">Siguiente →</button>
+    </div>
+
     <div class="grid-cards" id="contenedorMascotas">
 
       <p>Cargando mascotas...</p>
@@ -374,6 +507,16 @@
   </main>
 
 
+
+  <div class="visor-foto" id="visorFoto" aria-hidden="true">
+    <div class="visor-foto-contenido" role="dialog" aria-modal="true" aria-labelledby="visorFotoTitulo">
+      <button type="button" class="visor-foto-cerrar" id="cerrarVisorFoto" aria-label="Cerrar fotografía">×</button>
+      <img id="visorFotoImagen" alt="Fotografía ampliada de la mascota">
+      <h3 id="visorFotoTitulo"></h3>
+      <p id="visorFotoDescripcion"></p>
+      <p id="visorFotoDetalles" class="muted"></p>
+    </div>
+  </div>
 
   <div class="modal-adopcion" id="modalAdopcion" aria-hidden="true">
 
@@ -392,8 +535,7 @@
       <h2 id="tituloModal">Solicitud de adopción</h2>
 
       <p id="mascotaSeleccionada"></p>
-
-
+      <div id="apoyoDuranteAdopcion"></div>
 
       <form id="formAdopcion">
 
@@ -514,6 +656,57 @@ return refugios.find(r => String(r.id) === String(refugioId));
     }
 
 
+    function contactosRefugioHTML(refugio) {
+      if (!refugio) return '';
+      const botones=[];
+      const whatsapp=String(refugio.whatsapp||'').replace(/\D/g,'');
+      if(whatsapp) botones.push(`<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+      if(refugio.telefono) botones.push(`<a href="tel:${String(refugio.telefono).replace(/[^\d+]/g,'')}">Llamar</a>`);
+      const correo=refugio.correoContacto||refugio.correo;
+      if(correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) botones.push(`<a href="mailto:${encodeURIComponent(correo)}">Correo</a>`);
+      for(const [campo,label] of [['facebook','Facebook'],['instagram','Instagram'],['sitioWeb','Sitio web']]){
+        const valor=String(refugio[campo]||'');try{const u=new URL(valor);if(u.protocol==='https:')botones.push(`<a href="${escaparHTML(u.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`);}catch{}
+      }
+      return botones.length?`<div class="contactos-publicos"><strong>Contactar al refugio:</strong><div>${botones.join('')}</div></div>`:'';
+    }
+
+
+    function productosRecomendadosParaMascota(mascota) {
+      const personalizados = Array.isArray(mascota.productosApoyo)
+        ? mascota.productosApoyo
+        : String(mascota.productosApoyo || '').split(/[\n,;]+/);
+      const sugeridos = [];
+      const especie = String(mascota.especie || '').toLowerCase();
+      const pelaje = String(mascota.pelaje || '').toLowerCase();
+      const etapa = String(mascota.edad || '').toLowerCase();
+      const meses = Number(mascota.edadMesesTotal ?? (Number(mascota.edadAnios || 0) * 12 + Number(mascota.edadMeses || 0)));
+      if (especie === 'perro') {
+        sugeridos.push(etapa === 'cachorro' || (Number.isFinite(meses) && meses > 0 && meses < 12) ? 'Alimento para cachorro' : 'Alimento para perro acorde a su edad');
+        sugeridos.push('Correa y collar o arnés');
+        sugeridos.push('Juguetes resistentes');
+      } else if (especie === 'gato') {
+        sugeridos.push(etapa === 'cachorro' || (Number.isFinite(meses) && meses > 0 && meses < 12) ? 'Alimento para gatito' : 'Alimento para gato acorde a su edad');
+        sugeridos.push('Arena sanitaria');
+        sugeridos.push('Rascador');
+      }
+      if (pelaje === 'largo' || pelaje === 'rizado') sugeridos.push('Cepillo adecuado para su tipo de pelaje');
+      if (etapa === 'senior' || (Number.isFinite(meses) && meses >= 84)) sugeridos.push('Alimento para mascota senior');
+      const combinados = [...personalizados, ...sugeridos]
+        .map(x => String(x || '').trim()).filter(Boolean);
+      return [...new Set(combinados)].slice(0, 8);
+    }
+
+    function bloqueApoyoMascotaHTML(mascota, refugio) {
+      const productos = productosRecomendadosParaMascota(mascota);
+      const instrucciones = refugio?.instruccionesApoyo ? `<p>${escaparHTML(refugio.instruccionesApoyo)}</p>` : '';
+      const mensaje = encodeURIComponent(`Hola, me interesa apoyar al refugio${refugio?.nombre ? ' ' + refugio.nombre : ''}. Quisiera conocer cómo realizar una donación voluntaria o entregar algún producto para ${mascota.nombre}.`);
+      let enlace = '';
+      const whatsapp = String(refugio?.whatsapp || '').replace(/\D/g, '');
+      const correo = String(refugio?.correoContacto || refugio?.correo || '').trim();
+      if (whatsapp) enlace = `<a class="btn btn-secondary boton-apoyo" href="https://wa.me/${whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>`;
+      else if (correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) enlace = `<a class="btn btn-secondary boton-apoyo" href="mailto:${encodeURIComponent(correo)}?subject=${encodeURIComponent('Apoyo para el refugio')}&body=${mensaje}">Consultar por correo</a>`;
+      return `<section class="bloque-apoyo"><h4>¿Cómo quisieras apoyar al refugio?</h4><p>Puedes preguntar por una donación voluntaria o apoyar con artículos. Patitas no procesa pagos ni recibe datos de tarjetas.</p>${instrucciones}${productos.length ? `<p><strong>Productos que pueden ser útiles para ${escaparHTML(mascota.nombre)}:</strong></p><ul class="lista-productos-apoyo">${productos.map(x => `<li>${escaparHTML(x)}</li>`).join('')}</ul>` : ''}${enlace || '<p>Este refugio aún no ha agregado un medio público de contacto para coordinar el apoyo.</p>'}</section>`;
+    }
 
     function obtenerUbicacion(mascota) {
 
@@ -727,6 +920,10 @@ const opcion = document.createElement('option');
 
 
     function renderizarTarjetas(lista) {
+      const contadorResultados = document.getElementById('contadorResultados');
+      if (contadorResultados) {
+        contadorResultados.textContent = `${lista.length} ${lista.length === 1 ? 'mascota encontrada' : 'mascotas encontradas'}`;
+      }
 
       if (lista.length === 0) {
 
@@ -743,15 +940,16 @@ const opcion = document.createElement('option');
             </p>
 
           </div>`;
-
-return;
+      actualizarControlesCarrusel();
+      return;
 
       }
 
 
 
-      contenedor.innerHTML = lista.map(m => `
+      contenedor.innerHTML = lista.map((m, indice) => `
 
+        <div class="slide-mascota" role="group" aria-roledescription="diapositiva" aria-label="Mascota ${indice + 1} de ${lista.length}">
         <div class="card">
 
           ${(() => { const fotos = [...new Set([m.fotografia || m.imagen || m.foto, ...(Array.isArray(m.fotografias) ? m.fotografias : [])].filter(Boolean))].slice(0,6); return fotos.length ? `<div class="galeria-mascota" data-galeria="${escaparHTML(m.id)}"><img class="foto-principal" src="${escaparHTML(fotos[0])}" alt="Fotografía de ${escaparHTML(m.nombre)}" loading="lazy">${fotos.length > 1 ? `<div class="miniaturas-fotos">${fotos.map((foto,i)=>`<button type="button" class="${i===0?'activa':''}" data-foto="${escaparHTML(foto)}" aria-label="Ver fotografía ${i+1}"><img src="${escaparHTML(foto)}" alt="Miniatura ${i+1}" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : `<div class="sin-fotografia">${m.especie === 'Gato' ? '🐈' : '🐕'}</div>`; })()}
@@ -762,7 +960,7 @@ return;
 
           <p><strong>Tamaño:</strong> ${escaparHTML(m.tamano || 'No especificado')}</p>
 
-          <p><strong>Edad:</strong> ${escaparHTML(m.edad || 'No especificada')}</p>
+          <p><strong>Edad:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
 
 
 
@@ -770,8 +968,8 @@ return;
             📍 ${escaparHTML(obtenerUbicacion(m))}
           </p>
           ${(() => { const r = obtenerRefugio(m.refugioId); return r && String(r.latitud ?? '').trim() !== '' && String(r.longitud ?? '').trim() !== '' && Number.isFinite(Number(r.latitud)) && Number.isFinite(Number(r.longitud)) ? `<p><a href="https://www.openstreetmap.org/?mlat=${Number(r.latitud)}&mlon=${Number(r.longitud)}#map=17/${Number(r.latitud)}/${Number(r.longitud)}" target="_blank" rel="noopener">Ver refugio en el mapa</a></p>` : ''; })()}
-
-
+          ${contactosRefugioHTML(obtenerRefugio(m.refugioId))}
+          ${bloqueApoyoMascotaHTML(m, obtenerRefugio(m.refugioId))}
 
           <p style="margin-top:.8rem;font-size:.9rem;color:#636e72;">
             ${escaparHTML(m.descripcion || 'Sin descripción')}
@@ -782,8 +980,11 @@ return;
             <div class="ficha-contenido">
               <p><strong>Sexo:</strong> ${escaparHTML(m.sexo || 'No especificado')}</p>
               <p><strong>Edad aproximada:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
+              <p><strong>Color:</strong> ${escaparHTML(m.color || 'No especificado')}</p>
+              <p><strong>Pelaje:</strong> ${escaparHTML(m.pelaje || 'No especificado')}</p>
               <p><strong>Salud:</strong> ${escaparHTML(m.estadoSalud || 'No especificado')}</p>
               <p><strong>Vacunación:</strong> ${escaparHTML(m.vacunacion || 'No especificado')}</p>
+              <p><strong>Desparasitación:</strong> ${escaparHTML(m.desparasitacion || 'No especificado')}</p>
               <p><strong>Esterilización:</strong> ${escaparHTML(m.esterilizado || 'No especificado')}</p>
               <p><strong>Personalidad:</strong> ${escaparHTML(m.personalidad || 'Sin información adicional')}</p>
               <p><strong>Requisitos para adoptar:</strong> ${escaparHTML(m.requisitosAdopcion || 'Consultar con el refugio')}</p>
@@ -798,89 +999,171 @@ return;
           </div>
 
         </div>
+        </div>
 
       `).join('');
+      contenedor.scrollLeft = 0;
+      actualizarControlesCarrusel();
 
     }
 
 
+
+    function normalizarTextoFiltro(valor) {
+      return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('es')
+        .trim();
+    }
+
+    function obtenerEdadEnMeses(mascota) {
+      if (mascota.edadMesesTotal !== undefined && mascota.edadMesesTotal !== null && mascota.edadMesesTotal !== '') {
+        const total = Number(mascota.edadMesesTotal);
+        if (Number.isFinite(total) && total >= 0) return total;
+      }
+
+      const anios = Number(mascota.edadAnios);
+      const meses = Number(mascota.edadMeses);
+      if (mascota.edadAnios !== undefined && mascota.edadAnios !== null &&
+          mascota.edadMeses !== undefined && mascota.edadMeses !== null &&
+          Number.isFinite(anios) && Number.isFinite(meses) && anios >= 0 && meses >= 0 && meses <= 11) {
+        return anios * 12 + meses;
+      }
+
+      const detalle = String(mascota.edadDetalle || '');
+      const coincidenciaAnios = detalle.match(/(\d+)\s*año/i);
+      const coincidenciaMeses = detalle.match(/(\d+)\s*mes/i);
+      if (coincidenciaAnios || coincidenciaMeses) {
+        return (coincidenciaAnios ? Number(coincidenciaAnios[1]) * 12 : 0) +
+          (coincidenciaMeses ? Number(coincidenciaMeses[1]) : 0);
+      }
+      return null;
+    }
+
+    function coincideOpcionMascota(valorMascota, valorFiltro) {
+      if (valorFiltro === 'todos') return true;
+      const valor = normalizarTextoFiltro(valorMascota || 'No especificado');
+      return valor === normalizarTextoFiltro(valorFiltro);
+    }
+
+    function coincideRangoEdad(mascota, rango) {
+      if (rango === 'todos') return true;
+      const edadMeses = obtenerEdadEnMeses(mascota);
+      if (rango === 'sin-dato') return edadMeses === null;
+      if (edadMeses === null) return false;
+      if (rango === '0-5') return edadMeses >= 0 && edadMeses <= 5;
+      if (rango === '6-11') return edadMeses >= 6 && edadMeses <= 11;
+      if (rango === '12-35') return edadMeses >= 12 && edadMeses <= 35;
+      if (rango === '36-83') return edadMeses >= 36 && edadMeses <= 83;
+      if (rango === '84+') return edadMeses >= 84;
+      return true;
+    }
 
     function aplicarFiltros() {
+      const filtros = {
+        ubicacion: document.getElementById('filtroUbicacion').value,
+        especie: document.getElementById('filtroEspecie').value,
+        tamano: document.getElementById('filtroTamano').value,
+        edad: document.getElementById('filtroEdad').value,
+        edadRango: document.getElementById('filtroEdadRango').value,
+        sexo: document.getElementById('filtroSexo').value,
+        color: normalizarTextoFiltro(document.getElementById('filtroColor').value),
+        pelaje: document.getElementById('filtroPelaje').value,
+        vacunacion: document.getElementById('filtroVacunacion').value,
+        desparasitacion: document.getElementById('filtroDesparasitacion').value,
+        esterilizado: document.getElementById('filtroEsterilizado').value,
+        estadoSalud: document.getElementById('filtroEstadoSalud').value,
+        personalidad: normalizarTextoFiltro(document.getElementById('filtroPersonalidad').value)
+      };
 
-const ubicacion = document.getElementById('filtroUbicacion').value;
+      const resultado = todasLasMascotas.filter(m => {
+        const coincideUbicacion = filtros.ubicacion === 'todos' || obtenerUbicacion(m) === filtros.ubicacion;
+        const coincideEspecie = filtros.especie === 'todos' || m.especie === filtros.especie;
+        const coincideTamano = filtros.tamano === 'todos' || m.tamano === filtros.tamano;
+        const coincideEdad = filtros.edad === 'todos' || m.edad === filtros.edad;
+        const coincideEdadRango = coincideRangoEdad(m, filtros.edadRango);
+        const coincideSexo = coincideOpcionMascota(m.sexo, filtros.sexo);
+        const coincideColor = !filtros.color || normalizarTextoFiltro(m.color).includes(filtros.color);
+        const coincidePelaje = coincideOpcionMascota(m.pelaje, filtros.pelaje);
+        const coincideVacunacion = coincideOpcionMascota(m.vacunacion, filtros.vacunacion);
+        const coincideDesparasitacion = coincideOpcionMascota(m.desparasitacion, filtros.desparasitacion);
+        const coincideEsterilizado = coincideOpcionMascota(m.esterilizado, filtros.esterilizado);
+        const coincideSalud = coincideOpcionMascota(m.estadoSalud, filtros.estadoSalud);
+        const coincidePersonalidad = !filtros.personalidad || normalizarTextoFiltro(m.personalidad).includes(filtros.personalidad);
 
-const especie = document.getElementById('filtroEspecie').value;
-
-const tamano = document.getElementById('filtroTamano').value;
-
-const edad = document.getElementById('filtroEdad').value;
-
-
-
-const resultado = todasLasMascotas.filter(m => {
-
-const coincideUbicacion =
-
-          ubicacion === 'todos' || obtenerUbicacion(m) === ubicacion;
-
-
-
-const coincideEspecie =
-
-          especie === 'todos' || m.especie === especie;
-
-
-
-const coincideTamano =
-
-          tamano === 'todos' || m.tamano === tamano;
-
-
-
-const coincideEdad =
-
-          edad === 'todos' || m.edad === edad;
-
-
-
-return coincideUbicacion && coincideEspecie &&
-
-               coincideTamano && coincideEdad;
-
+        return coincideUbicacion && coincideEspecie && coincideTamano && coincideEdad &&
+          coincideEdadRango && coincideSexo && coincideColor && coincidePelaje &&
+          coincideVacunacion && coincideDesparasitacion && coincideEsterilizado &&
+          coincideSalud && coincidePersonalidad;
       });
-
-
 
       renderizarTarjetas(resultado);
-
     }
 
+    const idsFiltros = [
+      'filtroUbicacion', 'filtroEspecie', 'filtroTamano', 'filtroEdad',
+      'filtroEdadRango', 'filtroSexo', 'filtroPelaje', 'filtroVacunacion',
+      'filtroDesparasitacion', 'filtroEsterilizado', 'filtroEstadoSalud'
+    ];
 
-
-    ['filtroUbicacion', 'filtroEspecie', 'filtroTamano', 'filtroEdad']
-
-      .forEach(id => {
-
-        document.getElementById(id).addEventListener('change', aplicarFiltros);
-
-      });
-
-
-
-    document.getElementById('btnLimpiar').addEventListener('click', () => {
-
-      document.getElementById('filtroUbicacion').value = 'todos';
-
-      document.getElementById('filtroEspecie').value = 'todos';
-
-      document.getElementById('filtroTamano').value = 'todos';
-
-      document.getElementById('filtroEdad').value = 'todos';
-
-      aplicarFiltros();
-
+    idsFiltros.forEach(id => {
+      document.getElementById(id).addEventListener('change', aplicarFiltros);
+    });
+    ['filtroColor', 'filtroPersonalidad'].forEach(id => {
+      document.getElementById(id).addEventListener('input', aplicarFiltros);
     });
 
+    document.getElementById('btnLimpiar').addEventListener('click', () => {
+      idsFiltros.forEach(id => {
+        document.getElementById(id).value = 'todos';
+      });
+      document.getElementById('filtroColor').value = '';
+      document.getElementById('filtroPersonalidad').value = '';
+      aplicarFiltros();
+    });
+
+    let vistaActualCatalogo = 'tarjetas';
+
+    function actualizarControlesCarrusel() {
+      const slides = contenedor.querySelectorAll('.slide-mascota');
+      const controles = document.getElementById('controlesCarrusel');
+      const contador = document.getElementById('contadorCarrusel');
+      const anterior = document.getElementById('anteriorMascota');
+      const siguiente = document.getElementById('siguienteMascota');
+      const mostrar = vistaActualCatalogo === 'carrusel' && slides.length > 0;
+      controles.hidden = !mostrar;
+      if (!mostrar) return;
+
+      const ancho = contenedor.clientWidth || 1;
+      const indice = Math.min(slides.length - 1, Math.max(0, Math.round(contenedor.scrollLeft / ancho)));
+      contador.textContent = `${indice + 1} de ${slides.length}`;
+      anterior.disabled = indice === 0;
+      siguiente.disabled = indice >= slides.length - 1;
+    }
+
+    function cambiarVistaCatalogo(vista) {
+      vistaActualCatalogo = vista === 'carrusel' ? 'carrusel' : 'tarjetas';
+      const esCarrusel = vistaActualCatalogo === 'carrusel';
+      contenedor.classList.toggle('modo-carrusel', esCarrusel);
+      contenedor.scrollLeft = 0;
+      document.getElementById('vistaTarjetas').className = esCarrusel ? 'btn btn-secondary' : 'btn btn-primary';
+      document.getElementById('vistaTarjetas').setAttribute('aria-pressed', String(!esCarrusel));
+      document.getElementById('vistaCarrusel').className = esCarrusel ? 'btn btn-primary' : 'btn btn-secondary';
+      document.getElementById('vistaCarrusel').setAttribute('aria-pressed', String(esCarrusel));
+      actualizarControlesCarrusel();
+    }
+
+    document.getElementById('vistaTarjetas').addEventListener('click', () => cambiarVistaCatalogo('tarjetas'));
+    document.getElementById('vistaCarrusel').addEventListener('click', () => cambiarVistaCatalogo('carrusel'));
+    document.getElementById('anteriorMascota').addEventListener('click', () => {
+      contenedor.scrollBy({ left: -contenedor.clientWidth, behavior: 'smooth' });
+    });
+    document.getElementById('siguienteMascota').addEventListener('click', () => {
+      contenedor.scrollBy({ left: contenedor.clientWidth, behavior: 'smooth' });
+    });
+    contenedor.addEventListener('scroll', actualizarControlesCarrusel, { passive: true });
+    window.addEventListener('resize', actualizarControlesCarrusel);
 
 
     contenedor.addEventListener('click', async event => {
@@ -927,6 +1210,10 @@ const boton = event.target.closest('.btn-adoptar');
 
 
       document.getElementById('mensajeAdopcion').textContent = '';
+      document.getElementById('apoyoDuranteAdopcion').innerHTML = bloqueApoyoMascotaHTML(
+        mascotaSeleccionada,
+        obtenerRefugio(mascotaSeleccionada.refugioId)
+      );
 
       formulario.reset();
 
@@ -1108,6 +1395,13 @@ const idEnviado = mascotaSeleccionada.id;
         galeria?.querySelectorAll('[data-foto]').forEach(b => b.classList.toggle('activa', b === miniatura));
         return;
       }
+      const fotoPrincipal = event.target.closest('.foto-principal');
+      if (fotoPrincipal) {
+        const galeria = fotoPrincipal.closest('.galeria-mascota');
+        const mascota = todasLasMascotas.find(m => String(m.id) === String(galeria?.dataset.galeria));
+        if (mascota) abrirVisorFoto(fotoPrincipal.src, mascota);
+        return;
+      }
       const botonFavorito = event.target.closest('[data-favorito-id]');
       if (!botonFavorito) return;
       if (!usuarioActual) { location.href = 'acceso.html?rol=adoptante'; return; }
@@ -1122,6 +1416,30 @@ const idEnviado = mascotaSeleccionada.id;
         aplicarFiltros();
       } catch (error) { alert(error.message); }
     });
+
+    const visorFoto = document.getElementById('visorFoto');
+    function abrirVisorFoto(url, mascota) {
+      document.getElementById('visorFotoImagen').src = url;
+      document.getElementById('visorFotoImagen').alt = `Fotografía ampliada de ${mascota.nombre}`;
+      document.getElementById('visorFotoTitulo').textContent = mascota.nombre || 'Mascota';
+      document.getElementById('visorFotoDescripcion').textContent = mascota.descripcion || 'Sin descripción disponible.';
+      const detalles = [mascota.especie, mascota.tamano, mascota.edadDetalle || mascota.edad, mascota.color, mascota.pelaje, mascota.estadoSalud]
+        .filter(Boolean).join(' · ');
+      document.getElementById('visorFotoDetalles').textContent = detalles;
+      visorFoto.classList.add('visible');
+      visorFoto.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('cerrarVisorFoto').focus();
+    }
+    function cerrarVisorFoto() {
+      visorFoto.classList.remove('visible');
+      visorFoto.setAttribute('aria-hidden', 'true');
+      document.getElementById('visorFotoImagen').src = '';
+      document.body.style.overflow = '';
+    }
+    document.getElementById('cerrarVisorFoto').addEventListener('click', cerrarVisorFoto);
+    visorFoto.addEventListener('click', event => { if (event.target === visorFoto) cerrarVisorFoto(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && visorFoto.classList.contains('visible')) cerrarVisorFoto(); });
 
     cargarDatos();
 

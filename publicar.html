@@ -449,6 +449,24 @@
 
 
 
+                <div class="form-group">
+                    <label for="color">Color</label>
+                    <input type="text" id="color" maxlength="50" placeholder="Ej. Café con blanco">
+                </div>
+
+                <div class="form-group">
+                    <label for="pelaje">Tipo de pelaje</label>
+                    <select id="pelaje">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Corto">Corto</option>
+                        <option value="Mediano">Mediano</option>
+                        <option value="Largo">Largo</option>
+                        <option value="Rizado">Rizado</option>
+                        <option value="Sin pelo">Sin pelo</option>
+                    </select>
+                </div>
+
+
 
 
 
@@ -457,7 +475,7 @@
 
 
 
-                    <label for="edad">Edad</label>
+                    <label for="edad">Etapa de vida</label>
 
 
 
@@ -465,7 +483,7 @@
 
 
 
-                        <option value="">Seleccione la edad</option>
+                        <option value="">Seleccione la etapa de vida</option>
 
 
 
@@ -482,9 +500,25 @@
 
 
                     </select>
+                    <small>Esta clasificación se conserva para el filtro de edad del catálogo.</small>
 
 
 
+                </div>
+
+                <div class="form-group">
+                    <label>Edad aproximada (solo números)</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <label for="edadAnios">Años</label>
+                            <input type="number" id="edadAnios" min="0" max="40" step="1" value="0" required>
+                        </div>
+                        <div>
+                            <label for="edadMeses">Meses</label>
+                            <input type="number" id="edadMeses" min="0" max="11" step="1" value="0" required>
+                        </div>
+                    </div>
+                    <small>Ejemplo: para 8 meses, selecciona 0 años y 8 meses.</small>
                 </div>
 
 
@@ -507,11 +541,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="edadDetalle">Edad aproximada (opcional)</label>
-                    <input type="text" id="edadDetalle" maxlength="40" placeholder="Ej. 8 meses, 2 años">
-                </div>
-
-                <div class="form-group">
                     <label for="estadoSalud">Estado de salud</label>
                     <select id="estadoSalud">
                         <option value="No especificado">No especificado</option>
@@ -525,8 +554,9 @@
                     <label for="vacunacion">Vacunación</label>
                     <select id="vacunacion">
                         <option value="No especificado">No especificado</option>
-                        <option value="Al día">Al día</option>
-                        <option value="Pendiente">Pendiente</option>
+                        <option value="Completa">Completa</option>
+                        <option value="Incompleta">Incompleta</option>
+                        <option value="Ninguna">Ninguna</option>
                         <option value="No se sabe">No se sabe</option>
                     </select>
                 </div>
@@ -542,6 +572,16 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="desparasitacion">Desparasitación</label>
+                    <select id="desparasitacion">
+                        <option value="No especificado">No especificado</option>
+                        <option value="Al día">Al día</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="No se sabe">No se sabe</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="personalidad">Personalidad y comportamiento (opcional)</label>
                     <textarea id="personalidad" rows="3" maxlength="300" placeholder="Ej. Cariñoso, juguetón, convive con otros perros..."></textarea>
                 </div>
@@ -549,6 +589,12 @@
                 <div class="form-group">
                     <label for="requisitosAdopcion">Requisitos para adoptar (opcional)</label>
                     <textarea id="requisitosAdopcion" rows="3" maxlength="300" placeholder="Ej. Espacio seguro, seguimiento de adopción..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="productosApoyo">Productos sugeridos o disponibles para esta mascota (opcional)</label>
+                    <textarea id="productosApoyo" rows="2" maxlength="700" placeholder="Ej. Cepillo para pelo largo, alimento para perro adulto"></textarea>
+                    <small>Escribe hasta 8 productos separados por coma. Los interesados podrán consultarlos directamente con el refugio.</small>
                 </div>
 
                 <label for="descripcion">Descripción</label>
@@ -1209,8 +1255,8 @@ const tamano = document.getElementById('tamano').value;
 
 
 const edad = document.getElementById('edad').value;
-
-
+const edadAnios = document.getElementById('edadAnios').value.trim();
+const edadMeses = document.getElementById('edadMeses').value.trim();
 
 const descripcion = document.getElementById('descripcion').value.trim();
 
@@ -1376,7 +1422,13 @@ return;
 
 
 
-const archivoFoto = selectorFotografia.files[0];
+            if (!/^\d+$/.test(edadAnios) || !/^\d+$/.test(edadMeses) ||
+                Number(edadAnios) > 40 || Number(edadMeses) > 11) {
+                mostrarMensaje('Indica la edad con años (0 a 40) y meses (0 a 11).', 'error');
+                return;
+            }
+
+            const archivoFoto = selectorFotografia.files[0];
             if (archivoFoto) {
                 const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
                 const tamanoMaximo = 5 * 1024 * 1024;
@@ -1403,12 +1455,17 @@ const nuevaMascota = new FormData();
 
             nuevaMascota.append('descripcion', descripcion);
             nuevaMascota.append('sexo', document.getElementById('sexo').value);
-            nuevaMascota.append('edadDetalle', document.getElementById('edadDetalle').value.trim());
+            nuevaMascota.append('edadAnios', document.getElementById('edadAnios').value);
+            nuevaMascota.append('edadMeses', document.getElementById('edadMeses').value);
+            nuevaMascota.append('color', document.getElementById('color').value.trim());
+            nuevaMascota.append('pelaje', document.getElementById('pelaje').value);
             nuevaMascota.append('estadoSalud', document.getElementById('estadoSalud').value);
             nuevaMascota.append('vacunacion', document.getElementById('vacunacion').value);
+            nuevaMascota.append('desparasitacion', document.getElementById('desparasitacion').value);
             nuevaMascota.append('esterilizado', document.getElementById('esterilizado').value);
             nuevaMascota.append('personalidad', document.getElementById('personalidad').value.trim());
             nuevaMascota.append('requisitosAdopcion', document.getElementById('requisitosAdopcion').value.trim());
+            nuevaMascota.append('productosApoyo', document.getElementById('productosApoyo').value.trim());
 
             nuevaMascota.append('refugioId', refugioId);
 
