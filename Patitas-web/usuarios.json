@@ -1,0 +1,35 @@
+[
+  {
+    "id": "fc1665b2-2bf6-4506-9d79-cb81c73f8236",
+    "rol": "adoptante",
+    "nombre": "BRANDON MAURICIO PEREZ DIAZ",
+    "email": "mauricioperezdiaz0@gmail.com",
+    "sal": "a2ac9c884c2a406f0079054d0c474b30",
+    "passwordHash": "760ce36f85fa17f9833237ca2d0ad5b848d89e6f2ee8c20768666d1cba870f30882d45222580b6788e07020603308bc4f6018d21511c9c5d036501ebbb1fe12c",
+    "refugioId": null,
+    "fechaRegistro": "2026-11-06T23:15:47.303Z",
+    "favoritos": [
+      "3cda0c14-8efb-4b22-90ff-73df32a1ece3"
+    ]
+  },
+  {
+    "id": "4ce8f8e9-f7ce-471b-8dba-d9951c3c0571",
+    "rol": "refugio",
+    "nombre": "Tus huellas Ecateoec",
+    "email": "tanahizapata@gmail.com",
+    "sal": "bf150f76d7b362f32fe21a708f87f39d",
+    "passwordHash": "8f89159ee2ca90d4088c27a7b28329b87ddcdea021d15abefc908402e6ee6e9892524732fe880fd0ff202530618600dbc206452ebc7c878474f59084156f1ba8",
+    "refugioId": "992c5bc5-dc2f-4549-ade2-dc5826ee2884",
+    "fechaRegistro": "2026-11-06T23:21:00.680Z"
+  },
+  {
+    "id": "e34cbaf1-7e09-4f94-a299-1d6f16281b40",
+    "rol": "refugio",
+    "nombre": "MARW",
+    "email": "betancourt@gmail.com",
+    "sal": "3e318fc6889e3878e4a9c89489ca5b9d",
+    "passwordHash": "baa54eaeea7782325a83727ac92b008663b0baea6950f59ee57fbe8d8c38b7a54d943e48ae9736e8d33d36bf51d11f5de3aec018b0bd50a0498c47398b876701",
+    "refugioId": "1794000319230",
+    "fechaRegistro": "2026-11-06T23:23:06.944Z"
+  }
+]

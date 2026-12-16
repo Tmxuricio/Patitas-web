@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patitas - Solicitudes de Adopción</title>
+    <link rel="stylesheet" href="estilos.css">
+
+    <style>
+        .solicitud-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .solicitud-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .solicitud-card p {
+            margin: 0.6rem 0;
+            color: #636e72;
+            overflow-wrap: anywhere;
+        }
+
+        .estado-solicitud {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .estado-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .estado-aprobada {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .estado-rechazada {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .acciones-solicitud {
+            display: flex;
+            gap: 12px;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-estado {
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-aprobar {
+            background: #16a34a;
+        }
+
+        .btn-rechazar {
+            background: #dc2626;
+        }
+
+        .btn-estado:hover {
+            opacity: 0.85;
+        }
+
+        .btn-estado:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-actualizar {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-actualizar:hover {
+            opacity: 0.85;
+        }
+
+        .sin-solicitudes {
+            text-align: center;
+            background: white;
+            padding: 3rem 1rem;
+            border-radius: 12px;
+            color: #636e72;
+        }
+
+        .fecha-solicitud {
+            font-size: 0.85rem;
+            color: #a0aeb5 !important;
+            margin-top: 1rem !important;
+        }
+
+        .mensaje-estado {
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">🐾 Patitas</a>
+
+            <nav>
+                <ul style="display:flex;align-items:center;list-style:none;gap:1rem;">
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="mascotas.html">Mascotas</a></li>
+                    <li><a href="publicar.html">Publicar mascota</a></li>
+                    <li>
+                        <a href="solicitudes.html" class="active">
+                            Ver Solicitudes
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main style="max-width:1000px;margin:2rem auto;padding:0 1rem;">
+
+        <h1 style="text-align:center;color:var(--primary-color);margin-bottom:1rem;">
+            Solicitudes de Adopción Recibidas
+        </h1>
+
+        <p style="text-align:center;color:#636e72;margin-bottom:1.5rem;">
+            Consulta y administra las solicitudes de adopción recibidas.
+        </p>
+
+        <div style="text-align:right;margin-bottom:1.5rem;">
+            <button class="btn-actualizar" id="btnActualizar">
+                ↻ Actualizar solicitudes
+            </button>
+        </div>
+
+        <div id="contenedorSolicitudes"
+             style="display:flex;flex-direction:column;gap:1rem;">
+
+            <p style="text-align:center;color:#636e72;">
+                Cargando solicitudes...
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p style="text-align:center;padding:2rem;color:#636e72;">
+            &copy; 2026 Patitas. Todos los derechos reservados.
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // ==========================================
+        // ELEMENTOS PRINCIPALES
+        // ==========================================
+
+        const contenedor = document.getElementById('contenedorSolicitudes');
+        const btnActualizar = document.getElementById('btnActualizar');
+
+        // ==========================================
+        // CREAR ELEMENTOS DE FORMA SEGURA
+        // ==========================================
+
+        function crearElemento(etiqueta, texto, clase = '') {
+            const elemento = document.createElement(etiqueta);
+
+            elemento.textContent = texto;
+
+            if (clase) {
+                elemento.className = clase;
+            }
+
+            return elemento;
+        }
+
+        // ==========================================
+        // OBTENER ESTILO SEGÚN EL ESTADO
+        // ==========================================
+
+        function obtenerClaseEstado(estado) {
+
+            if (estado === 'Aprobada') {
+                return 'estado-aprobada';
+            }
+
+            if (estado === 'Rechazada') {
+                return 'estado-rechazada';
+            }
+
+            return 'estado-pendiente';
+        }
+
+        // ==========================================
+        // ACTUALIZAR ESTADO EN EL SERVIDOR
+        // ==========================================
+
+        async function actualizarEstado(id, nuevoEstado, boton) {
+
+            const confirmacion = confirm(
+                `¿Estás seguro de cambiar el estado a "${nuevoEstado}"?`
+            );
+
+            if (!confirmacion) {
+                return;
+            }
+
+            boton.disabled = true;
+            boton.textContent = 'Actualizando...';
+
+            try {
+
+                const respuesta = await fetch(
+                    `/api/solicitudes/${encodeURIComponent(id)}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            estado: nuevoEstado
+                        })
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        resultado.error || 'No se pudo actualizar el estado.'
+                    );
+                }
+
+                alert(
+                    `La solicitud fue ${nuevoEstado.toLowerCase()} correctamente.`
+                );
+
+                await cargarSolicitudes();
+
+            } catch (error) {
+
+                console.error('Error al actualizar:', error);
+
+                alert(error.message);
+
+                boton.disabled = false;
+                boton.textContent =
+                    nuevoEstado === 'Aprobada'
+                    ? 'Aprobar solicitud'
+                    : 'Rechazar solicitud';
+            }
+        }
+
+        // ==========================================
+        // CARGAR SOLICITUDES
+        // ==========================================
+
+        async function cargarSolicitudes() {
+
+            contenedor.innerHTML = '';
+
+            contenedor.appendChild(
+                crearElemento('p', 'Cargando solicitudes...')
+            );
+
+            try {
+
+                const respuesta = await fetch('/api/solicitudes');
+
+                if (!respuesta.ok) {
+                    throw new Error('No fue posible consultar las solicitudes.');
+                }
+
+                const solicitudes = await respuesta.json();
+
+                if (!Array.isArray(solicitudes)) {
+                    throw new Error('La respuesta del servidor no es válida.');
+                }
+
+                contenedor.innerHTML = '';
+
+                // Sin solicitudes
+                if (solicitudes.length === 0) {
+
+                    const tarjeta = crearElemento(
+                        'div',
+                        '',
+                        'sin-solicitudes'
+                    );
+
+                    tarjeta.appendChild(
+                        crearElemento('h2', '🐾')
+                    );
+
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'h3',
+                            'No hay solicitudes registradas'
+                        )
+                    );
+
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'p',
+                            'Cuando alguien solicite adoptar una mascota, aparecerá aquí.'
+                        )
+                    );
+
+                    contenedor.appendChild(tarjeta);
+
+                    return;
+                }
+
+                // ==========================================
+                // MOSTRAR CADA SOLICITUD
+                // ==========================================
+
+                solicitudes.forEach(sol => {
+
+                    const tarjeta = crearElemento(
+                        'div',
+                        '',
+                        'solicitud-card'
+                    );
+
+                    const nombreMascota =
+                        sol.mascotaNombre ||
+                        sol.nombreMascota ||
+                        'Mascota no especificada';
+
+                    const nombreAdoptante =
+                        sol.nombre ||
+                        sol.nombreAdoptante ||
+                        'No especificado';
+
+                    const telefono =
+                        sol.telefono || 'No especificado';
+
+                    const razon =
+                        sol.razon ||
+                        sol.mensaje ||
+                        'No especificado';
+
+                    const fecha =
+                        sol.fecha || 'Fecha no disponible';
+
+                    const estado =
+                        sol.estado || 'Pendiente';
+
+                    // Título
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'h3',
+                            '🐾 Mascota solicitada: ' + nombreMascota
+                        )
+                    );
+
+                    // Datos del adoptante
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'p',
+                            'Adoptante: ' + nombreAdoptante
+                        )
+                    );
+
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'p',
+                            'Teléfono: ' + telefono
+                        )
+                    );
+
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'p',
+                            'Motivo de adopción: ' + razon
+                        )
+                    );
+
+                    // Estado
+                    const etiquetaEstado = crearElemento(
+                        'span',
+                        'Estado: ' + estado,
+                        'estado-solicitud ' + obtenerClaseEstado(estado)
+                    );
+
+                    tarjeta.appendChild(etiquetaEstado);
+
+                    // Fecha
+                    tarjeta.appendChild(
+                        crearElemento(
+                            'p',
+                            'Fecha de solicitud: ' + fecha,
+                            'fecha-solicitud'
+                        )
+                    );
+
+                    // ==========================================
+                    // BOTONES DE APROBACIÓN Y RECHAZO
+                    // ==========================================
+
+                    if (estado === 'Pendiente') {
+
+                        const acciones = crearElemento(
+                            'div',
+                            '',
+                            'acciones-solicitud'
+                        );
+
+                        const btnAprobar = crearElemento(
+                            'button',
+                            'Aprobar solicitud',
+                            'btn-estado btn-aprobar'
+                        );
+
+                        btnAprobar.type = 'button';
+
+                        btnAprobar.addEventListener('click', () => {
+                            actualizarEstado(
+                                sol.id,
+                                'Aprobada',
+                                btnAprobar
+                            );
+                        });
+
+                        const btnRechazar = crearElemento(
+                            'button',
+                            'Rechazar solicitud',
+                            'btn-estado btn-rechazar'
+                        );
+
+                        btnRechazar.type = 'button';
+
+                        btnRechazar.addEventListener('click', () => {
+                            actualizarEstado(
+                                sol.id,
+                                'Rechazada',
+                                btnRechazar
+                            );
+                        });
+
+                        acciones.appendChild(btnAprobar);
+                        acciones.appendChild(btnRechazar);
+
+                        tarjeta.appendChild(acciones);
+
+                    } else {
+
+                        tarjeta.appendChild(
+                            crearElemento(
+                                'p',
+                                'Esta solicitud ya fue procesada.'
+                            )
+                        );
+
+                    }
+
+                    contenedor.appendChild(tarjeta);
+
+                });
+
+            } catch (error) {
+
+                console.error('Error al cargar solicitudes:', error);
+
+                contenedor.innerHTML = '';
+
+                const mensaje = crearElemento(
+                    'p',
+                    'No fue posible conectar con el servidor.'
+                );
+
+                mensaje.style.color = '#d63031';
+                mensaje.style.textAlign = 'center';
+
+                contenedor.appendChild(mensaje);
+            }
+        }
+
+        // ==========================================
+        // BOTÓN ACTUALIZAR
+        // ==========================================
+
+        btnActualizar.addEventListener(
+            'click',
+            cargarSolicitudes
+        );
+
+        // ==========================================
+        // INICIAR PÁGINA
+        // ==========================================
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            cargarSolicitudes
+        );
+
+    </script>
+
+</body>
+</html>

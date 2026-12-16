@@ -1,0 +1,40 @@
+[
+  {
+    "id": "1794000319230",
+    "nombre": "MARW",
+    "ubicacion": "Calle Olmo, Colonia La Palma, Santa Clara Coatitla, Ecatepec de Morelos, Estado de México, 55520, México",
+    "telefono": "5510081215",
+    "descripcion": "De prueba",
+    "fechaRegistro": "6/11/2026",
+    "latitud": 19.559021881447997,
+    "longitud": -99.06854693593233,
+    "fechaActualizacionUbicacion": "2026-11-19T01:42:07.250Z",
+    "direccionMapa": "Calle Olmo, Colonia La Palma, Santa Clara Coatitla, Ecatepec de Morelos, Estado de México, 55520, México",
+    "direccionFuente": "mapa"
+  },
+  {
+    "id": "992c5bc5-dc2f-4549-ade2-dc5826ee2884",
+    "nombre": "Tus huellas Ecateoec",
+    "ubicacion": "Avenida Nacional, Colonia El Gallito, Santa Clara Coatitla, Ecatepec de Morelos, Estado de México, 55520, México",
+    "telefono": "55773584323",
+    "correo": "huellaseca@yahoo.com",
+    "descripcion": "Somo el mejor refugio",
+    "fotografia": "/uploads/1794005228694-6bb73e7f-7eb9-44e7-833d-5644d634f288.jpeg",
+    "fechaRegistro": "2026-11-06T22:47:08.701Z",
+    "latitud": 19.547357418256183,
+    "longitud": -99.06805890805119,
+    "direccionMapa": "Avenida Nacional, Colonia El Gallito, Santa Clara Coatitla, Ecatepec de Morelos, Estado de México, 55520, México",
+    "direccionFuente": "mapa",
+    "fechaActualizacionUbicacion": "2026-11-19T01:41:58.796Z"
+  },
+  {
+    "id": "fd1ed8f4-a4d1-47a2-a5e7-9f8b54009180",
+    "nombre": "patitas",
+    "ubicacion": "eieiiewe",
+    "telefono": "45643643643",
+    "correo": "mauriw@gmail.com",
+    "descripcion": "",
+    "fotografia": "",
+    "fechaRegistro": "2026-11-06T23:00:36.007Z"
+  }
+]

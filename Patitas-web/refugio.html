@@ -1,0 +1,126 @@
+                // Mostrar mascotas adoptadas y datos del adoptante.
+                const contenedorAdoptadas = document.getElementById('mascotasAdoptadas');
+
+                const mascotasAdoptadas = mascotas.filter(
+                    mascota => mascota.estado === 'Adoptado'
+                );
+
+                if (mascotasAdoptadas.length === 0) {
+                    contenedorAdoptadas.innerHTML = `
+                        <p class="sin-registros">
+                            Este refugio todavía no tiene mascotas adoptadas.
+                        </p>
+                    `;
+                } else {
+                    contenedorAdoptadas.innerHTML = mascotasAdoptadas.map(mascota => {
+                        const solicitudesAprobadas = solicitudes.filter(s =>
+                            String(s.mascotaId) === String(mascota.id) &&
+                            s.estado === 'Aprobada'
+                        );
+
+                        // Si existen registros antiguos duplicados, tomar el último.
+                        const adopcion = solicitudesAprobadas.length
+                            ? solicitudesAprobadas[solicitudesAprobadas.length - 1]
+                            : null;
+
+                        const adoptante = adopcion
+                            ? (adopcion.nombre || adopcion.nombreAdoptante || 'No registrado')
+                            : 'No registrado';
+
+                        const fechaAdopcion = adopcion
+                            ? (adopcion.fechaRespuesta || adopcion.fecha || 'No registrada')
+                            : 'No registrada';
+
+                        return `
+                            <div class="adoptada-card">
+                                <h4>🐾 ${escaparHTML(mascota.nombre)}</h4>
+                                <p><strong>Especie:</strong> ${escaparHTML(mascota.especie)}</p>
+                                <p><strong>Tamaño:</strong> ${escaparHTML(mascota.tamano || 'No especificado')}</p>
+                                <p><strong>Edad:</strong> ${escaparHTML(mascota.edadDetalle || mascota.edad || 'No especificada')}</p>
+                                <p><strong>Sexo:</strong> ${escaparHTML(mascota.sexo || 'No especificado')}</p>
+                                <p><strong>Adoptante:</strong> ${escaparHTML(adoptante)}</p>
+                                <p><strong>Fecha de adopción:</strong> ${escaparHTML(fechaAdopcion)}</p>
+                                <span class="etiqueta-adoptada">Adoptado</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                detalle.style.display = 'block';
+
+
+
+                detalle.scrollIntoView({
+
+                    behavior: 'smooth'
+
+                });
+
+
+
+            } catch (error) {
+
+
+
+                alert('No se pudo consultar la información del refugio.');
+
+
+
+                console.error(error);
+
+
+
+            }
+
+
+
+        }
+
+
+
+// =====================================
+
+// CERRAR DETALLES
+
+// =====================================
+
+
+
+        function cerrarDetalle() {
+
+
+
+            document.getElementById('detalleRefugio').style.display = 'none';
+
+
+
+        }
+
+
+
+// =====================================
+
+// INICIAR PÁGINA
+
+// =====================================
+
+
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await configurarVistaRefugiosPorRol();
+            if (usuarioActualRefugiosPublicos?.rol === 'refugio') {
+                inicializarMapaSeleccion();
+            }
+            inicializarMapaPublico();
+            cargarRefugios();
+        });
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>

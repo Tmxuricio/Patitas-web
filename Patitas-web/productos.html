@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos Recomendados - Patitas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb300' d='M45 10c-2.8 0-5.4 1.3-7.1 3.4-1.5 1.8-2.3 4.1-2.5 6.4-2.8 2.4-5.2 5.4-6.9 8.7-1.6 3.1-2.5 6.6-2.7 10.1-2.2-1.8-4.1-4.1-5.2-6.8-.7-1.8-3.3-1.6-3.7.3-1.2 5.4.1 11.3 3.7 15.6 2.5 3 6.2 4.8 10.1 4.8h14.8c2.2 0 3.7-2.2 2.9-4.2-.7-1.7-2.3-2.8-4.1-2.8h-1.8c.9-3.9 1.5-7.9 1.7-11.9.2-3.4.2-6.9 1.6-10 .8-1.8 2.2-3.3 3.9-4.2 1.8-.9 4-1.2 5.6-2.5 1.5-1.2 1.5-3.6-.2-4.6-2.8-1.6-6.5-2.3-10.1-2.3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <div id="toastNotif" class="toast-notif" hidden></div>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">🐾 Patitas</a>
+      <nav>
+        <ul style="display: flex; align-items: center; list-style: none; gap: 1rem; flex-wrap:wrap;">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mascotas.html">Mascotas</a></li>
+          <li><a href="especiales.html">Cuidados especiales</a></li>
+          <li><a href="productos.html" class="active">Productos</a></li>
+          <li><a href="donaciones.html">Donaciones</a></li>
+          <li><a href="acceso.html" class="btn btn-primary" style="padding:.5rem 1rem">Iniciar sesión</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-header reveal visible">
+      <span class="badge-hero">🛍️ Tienda y donación de insumos</span>
+      <h1>Productos recomendados y catálogo completo</h1>
+      <p>Selecciona una mascota para ver los productos ideales según su condición, raza o tamaño, y explora toda la lista disponible.</p>
+    </section>
+
+    <div class="selector-mascota-bar reveal visible">
+      <label for="selectMascota"><strong>🐾 Mascota:</strong></label>
+      <select id="selectMascota" onchange="renderProductos(this.value)"></select>
+      <span id="badgeCondicion" class="condicion-pill"></span>
+    </div>
+
+    <div id="motivoBox" class="motivo-producto-box reveal visible"></div>
+
+    <h2 style="margin-bottom: 1rem;">⭐ Recomendados para esta mascota</h2>
+    <div id="gridRecomendados" class="productos-grid" style="margin-bottom: 3rem;"></div>
+
+    <h2 style="margin-bottom: 1rem;">📦 Lista completa de productos</h2>
+    <div id="gridTodosProductos" class="productos-grid"></div>
+  </main>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2026 Patitas. <a href="index.html">Inicio</a> · <a href="especiales.html">Cuidados especiales</a> · <a href="donaciones.html">Donaciones</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const mascotasRef = [
+      { id: 1, nombre: "Astrid", especie: "perro", tamano: "Mediano", etapa: "Cachorro", temperamento: "Juguetón", especial: false, condicion: "Sana y vacunada" },
+      { id: 2, nombre: "Misu", especie: "gato", tamano: "Chico", etapa: "Cachorro", temperamento: "Cariñoso", especial: false, condicion: "Sano y desparasitado" },
+      { id: 3, nombre: "Stark", especie: "perro", tamano: "Mediano", etapa: "Adulto", temperamento: "Inteligente", especial: false, condicion: "Sano y esterilizado" },
+      { id: 4, nombre: "Luna", especie: "gato", tamano: "Mediano", etapa: "Adulto", temperamento: "Tranquilo", especial: false, condicion: "Sana y esterilizada" },
+      { id: 5, nombre: "Bruno", especie: "perro", tamano: "Grande", etapa: "Adulto", temperamento: "Cariñoso", especial: true, condicion: "Movilidad reducida" },
+      { id: 6, nombre: "Canela", especie: "gato", tamano: "Chico", etapa: "Adulto", temperamento: "Tranquilo", especial: true, condicion: "Visión parcial" },
+      { id: 7, nombre: "Coco", especie: "perro", tamano: "Chico", etapa: "Adulto", temperamento: "Tranquilo", especial: true, condicion: "Dieta hipoalergénica / piel sensible" }
+    ];
+
+    const productosLista = [
+      { id: 1, nombre: "Arnés Ortopédico de Soporte Trasero", cat: "Movilidad", precio: "$480 MXN", esp: ["perro"], keys: ["movilidad", "grande"], img: "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=500&q=80", desc: "Soporte cómodo para patas traseras y rehabilitación." },
+      { id: 2, nombre: "Croquetas Hipoalergénicas de Salmón (4 kg)", cat: "Alimento especial", precio: "$540 MXN", esp: ["perro"], keys: ["hipoalerg", "piel", "chico"], img: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=500&q=80", desc: "Fórmula suave para piel sensible y digestión óptima." },
+      { id: 3, nombre: "Kit Sensorial: Pelotas con Cascabel y Catnip", cat: "Estimulación", precio: "$190 MXN", esp: ["gato"], keys: ["visión", "cachorro", "chico"], img: "https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=500&q=80", desc: "Ideal para orientación auditiva y juego interactivo." },
+      { id: 4, nombre: "Fuente Bebedero Silenciosa con Filtro", cat: "Hidratación", precio: "$420 MXN", esp: ["gato"], keys: ["tranquilo", "visión", "adulto"], img: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=500&q=80", desc: "Agua fresca en movimiento para mayor hidratación." },
+      { id: 5, nombre: "Cama Ortopédica Viscoelástica", cat: "Descanso", precio: "$650 MXN", esp: ["perro", "gato"], keys: ["movilidad", "adulto", "grande"], img: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=500&q=80", desc: "Alivio articular con base antideslizante." },
+      { id: 6, nombre: "Pechera Acolchada Anti-tirones", cat: "Paseo", precio: "$310 MXN", esp: ["perro"], keys: ["cachorro", "juguet", "intelig", "mediano"], img: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=500&q=80", desc: "Paseos cómodos y seguros sin presión en el cuello." },
+      { id: 7, nombre: "Rascador Torre con Refugio", cat: "Accesorios", precio: "$590 MXN", esp: ["gato"], keys: ["cachorro", "cari", "chico", "mediano"], img: "https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=500&q=80", desc: "Espacio de juego y descanso para gatos." },
+      { id: 8, nombre: "Shampoo Dermatológico de Avena", cat: "Higiene", precio: "$185 MXN", esp: ["perro"], keys: ["piel", "hipoalerg", "mediano"], img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=500&q=80", desc: "Limpieza suave para pieles delicadas." }
+    ];
+
+    function mostrarToast(msg) {
+      const t = document.getElementById("toastNotif");
+      t.textContent = msg;
+      t.hidden = false;
+      t.classList.add("show");
+      setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.hidden = true, 300); }, 3000);
+    }
+
+    function cardProd(p, tagExtra = "") {
+      return `
+        <article class="producto-card">
+          <div class="producto-img-box">
+            <img src="${p.img}" alt="${p.nombre}" loading="lazy">
+            <span class="producto-cat-tag">${tagExtra || p.cat}</span>
+          </div>
+          <div class="producto-body">
+            <h3>${p.nombre}</h3>
+            <p class="producto-beneficio">${p.desc}</p>
+            <div class="producto-footer">
+              <strong class="producto-precio">${p.precio}</strong>
+              <button type="button" class="btn btn-primary btn-nav" onclick="mostrarToast('🎁 Agregado: ${p.nombre}')">Donar / Pedir</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderProductos(idMascota) {
+      const m = mascotasRef.find(x => x.id === Number(idMascota)) || mascotasRef[0];
+      const perfil = `${m.condicion} ${m.tamano} ${m.etapa} ${m.temperamento} ${m.especie}`.toLowerCase();
+
+      const badge = document.getElementById("badgeCondicion");
+      badge.textContent = m.especial ? `💛 Condición: ${m.condicion}` : `🐾 ${m.especie === "gato" ? "Gato" : "Perro"} • ${m.tamano}`;
+      badge.className = `condicion-pill ${m.especial ? "especial" : ""}`;
+
+      document.getElementById("motivoBox").innerHTML = m.especial
+        ? `<strong>🩺 Recomendación por condición (${m.condicion}):</strong> Estos productos ayudan al bienestar y cuidado diario de <strong>${m.nombre}</strong>.`
+        : `<strong>✨ Ideal para ${m.nombre}:</strong> Opciones seleccionadas para su tamaño <strong>${m.tamano}</strong> y etapa <strong>${m.etapa}</strong>.`;
+
+      const top3 = productosLista
+        .filter(p => p.esp.includes(m.especie))
+        .map(p => {
+          let score = 0;
+          p.keys.forEach(k => { if (perfil.includes(k)) score += 2; });
+          return { ...p, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      document.getElementById("gridRecomendados").innerHTML = top3.map(p => cardProd(p, `Ideal para ${m.nombre}`)).join("");
+      document.getElementById("gridTodosProductos").innerHTML = productosLista.map(p => cardProd(p)).join("");
+    }
+
+    const sel = document.getElementById("selectMascota");
+    sel.innerHTML = mascotasRef.map(m => `<option value="${m.id}">${m.nombre} (${m.especie === "gato" ? "Gato" : "Perro"} • ${m.tamano}${m.especial ? " • Especial" : ""})</option>`).join("");
+
+    const params = new URLSearchParams(location.search);
+    const inicial = params.get("mascota") || mascotasRef[0].id;
+    sel.value = inicial;
+    renderProductos(inicial);
+  </script>
+</body>
+</html>
