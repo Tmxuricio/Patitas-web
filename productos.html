@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Productos y apoyo - Patitas</title>
+  <title>Productos para mascotas - Patitas</title>
   <link rel="stylesheet" href="estilos.css">
   <style>
     :root{--p-purple:#7057e8;--p-purple-light:#f1edff;--p-text:#292d32;--p-muted:#687078;--p-border:#eceaf2}
@@ -13,30 +13,93 @@
     .products-kicker{display:inline-block;background:var(--p-purple-light);color:var(--p-purple);padding:.55rem 1rem;border-radius:30px;font-weight:700}
     .products-hero h1{font-size:clamp(2rem,4vw,3rem);margin:1rem 0 .6rem}
     .products-hero p{color:var(--p-muted);font-size:1.08rem;line-height:1.65;margin:0}
-    .pet-picker{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:#fff;padding:1.3rem 1.5rem;border-radius:18px;box-shadow:0 8px 28px #292d320d;margin:2rem 0 1.2rem}
-    .pet-picker label{font-weight:800}
-    .pet-picker select{min-width:min(350px,100%);max-width:100%;padding:.9rem 1rem;border:2px solid #dcd5ff;border-radius:12px;background:white;font:inherit;color:var(--p-text)}
-    .pet-tag{background:var(--p-purple-light);color:var(--p-purple);padding:.65rem 1rem;border-radius:30px;font-weight:700}
-    .recommendation-note{background:white;border-left:5px solid var(--p-purple);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0 2.2rem;box-shadow:0 5px 18px #292d3208}
     .section-heading{display:flex;align-items:center;gap:.7rem;margin:2.5rem 0 1.2rem}
     .section-heading h2{font-size:clamp(1.45rem,3vw,2rem);margin:0}
-    .section-subtitle{color:var(--p-muted);margin:-.5rem 0 1.3rem;line-height:1.55}
-    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.3rem}
-    .product-card{background:#fff;border:1px solid var(--p-border);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #292d320c;display:flex;flex-direction:column;min-width:0}
-    .product-visual{height:150px;display:grid;place-items:center;background:linear-gradient(135deg,#f0edff,#f9f7ff);font-size:3.4rem}
-    .product-body{padding:1.15rem;display:flex;flex-direction:column;flex:1}
-    .product-label{align-self:flex-start;background:var(--p-purple-light);color:var(--p-purple);padding:.35rem .7rem;border-radius:30px;font-size:.82rem;font-weight:800}
-    .product-card h3{font-size:1.12rem;line-height:1.4;margin:.85rem 0 .45rem}
-    .product-card p{color:var(--p-muted);line-height:1.5;margin:.2rem 0 .8rem;overflow-wrap:anywhere}
-    .product-meta{font-size:.9rem;color:var(--p-muted);margin-top:auto;padding-top:.7rem}
-    .product-actions{margin-top:1rem}
-    .product-actions a{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;background:var(--p-purple);color:white;padding:.75rem 1rem;border-radius:30px;font-weight:800}
-    .product-actions a:hover{filter:brightness(.95)}
-    .empty-state,.loading-state,.error-state{background:#fff;border-radius:16px;padding:1.5rem;text-align:center;color:var(--p-muted);grid-column:1/-1}
-    .error-state{border:1px solid #f1caca;color:#a33}
-    .catalog-count{font-size:.92rem;color:var(--p-muted);margin-left:auto}
-    .support-info{margin-top:2.5rem;background:#f1edff;padding:1.3rem 1.5rem;border-radius:16px;color:#4d4386;line-height:1.6}
-    @media(max-width:600px){.products-page{padding:1.4rem .85rem 3rem}.pet-picker{padding:1rem}.pet-picker select{width:100%;min-width:0}.section-heading{align-items:flex-start}.catalog-count{margin-left:0}}
+    .category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.8rem;margin:1.2rem 0 1.4rem}
+    .category-button{border:1px solid var(--p-border);background:#fff;color:var(--p-text);border-radius:14px;padding:1rem .75rem;display:flex;flex-direction:column;align-items:center;gap:.45rem;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s;min-height:104px}
+    .category-button:hover{transform:translateY(-2px);border-color:#bdb0ff}
+    .category-button[aria-pressed="true"]{background:var(--p-purple-light);border:2px solid var(--p-purple);color:#5541ca;padding:calc(1rem - 1px) calc(.75rem - 1px)}
+    .category-icon{font-size:1.8rem;line-height:1.2}
+    .category-result{background:#fff;border:1px solid var(--p-border);border-radius:18px;padding:1.2rem;box-shadow:0 8px 24px #292d3208}
+    .category-result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+    .category-result-header h3{margin:0 0 .25rem;font-size:1.35rem}
+    .category-result-header p{margin:0;color:var(--p-muted);line-height:1.5}
+    .catalog-count{font-size:.92rem;color:var(--p-muted);white-space:nowrap}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem}
+    .product-card{background:#fff;border:1px solid var(--p-border);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #292d320a;display:flex;flex-direction:column;min-width:0}
+    .product-visual{height:185px;position:relative;overflow:hidden;background:#f1eff7;display:grid;place-items:center}
+    .product-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .3s ease}
+    .product-card:hover .product-visual img{transform:scale(1.025)}
+    .product-fallback{font-size:3rem;color:var(--p-purple)}
+    .product-visual img[hidden],.product-fallback[hidden]{display:none}
+    .product-body{padding:1rem;display:flex;flex-direction:column;flex:1}
+    .product-label{align-self:flex-start;background:var(--p-purple-light);color:var(--p-purple);padding:.35rem .7rem;border-radius:30px;font-size:.8rem;font-weight:800}
+    .product-card h4{font-size:1.08rem;line-height:1.4;margin:.75rem 0 .4rem}
+    .product-card p{color:var(--p-muted);line-height:1.5;margin:.15rem 0 .7rem;overflow-wrap:anywhere}
+    .product-note{font-size:.82rem;color:var(--p-muted);border-top:1px solid var(--p-border);padding-top:.65rem;margin-top:auto}
+    @media(max-width:600px){.products-page{padding:1.4rem .85rem 3rem}.category-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pet-picker{padding:1rem}.pet-picker select{width:100%;min-width:0}.section-heading{align-items:flex-start}.product-visual{height:165px}.category-result{padding:.85rem}}
+    .products-page{max-width:1240px;margin:0 auto;padding:2.2rem 1.2rem 4rem;color:var(--p-text)}
+    .products-hero{text-align:center;max-width:850px;margin:1rem auto 2rem}
+    .products-kicker{display:inline-block;background:var(--p-purple-light);color:var(--p-purple);padding:.55rem 1rem;border-radius:30px;font-weight:700}
+    .products-hero h1{font-size:clamp(2rem,4vw,3rem);margin:1rem 0 .6rem}
+    .products-hero p{color:var(--p-muted);font-size:1.08rem;line-height:1.65;margin:0}
+    .section-heading{display:flex;align-items:center;gap:.7rem;margin:2.5rem 0 1.2rem}
+    .section-heading h2{font-size:clamp(1.45rem,3vw,2rem);margin:0}
+    .category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.8rem;margin:1.2rem 0 1.4rem}
+    .category-button{border:1px solid #eceaf2;background:#fff;color:#292d32;border-radius:14px;padding:1rem .75rem;display:flex;flex-direction:column;align-items:center;gap:.45rem;font:inherit;font-weight:800;cursor:pointer;min-height:104px;transition:transform .15s,border-color .15s,background .15s}
+    .category-button:hover{transform:translateY(-2px);border-color:#bdb0ff}
+    .category-button[aria-pressed="true"]{background:#f1edff;border:2px solid #7057e8;color:#5541ca;padding:calc(1rem - 1px) calc(.75rem - 1px)}
+    .category-icon{font-size:1.8rem;line-height:1.2}
+    .category-result{background:#fff;border:1px solid #eceaf2;border-radius:18px;padding:1.2rem;box-shadow:0 8px 24px #292d3208}
+    .category-result-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+    .category-result-header h3{margin:0 0 .25rem;font-size:1.35rem}
+    .category-result-header p{margin:0;color:#687078;line-height:1.5}
+    .catalog-count{font-size:.92rem;color:#687078;white-space:nowrap}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem}
+    .product-card{background:#fff;border:1px solid #eceaf2;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px #292d320a;display:flex;flex-direction:column;min-width:0}
+    .product-visual{height:190px;position:relative;overflow:hidden;background:#f1eff7;display:grid;place-items:center}
+    .product-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+    .product-fallback{font-size:3rem;color:#7057e8}
+    .product-body{padding:1rem;display:flex;flex-direction:column;flex:1}
+    .product-label{align-self:flex-start;background:#f1edff;color:#7057e8;padding:.35rem .7rem;border-radius:30px;font-size:.8rem;font-weight:800}
+    .product-card h4{font-size:1.08rem;line-height:1.4;margin:.75rem 0 .4rem}
+    .product-card p{color:#687078;line-height:1.5;margin:.15rem 0 .7rem;overflow-wrap:anywhere}
+    .product-note{font-size:.82rem;color:#687078;border-top:1px solid #eceaf2;padding-top:.65rem;margin-top:auto}
+    .catalog-help{margin-top:1.4rem;color:#687078;font-size:.92rem;line-height:1.55}
+    @media(max-width:600px){.products-page{padding:1.4rem .85rem 3rem}.category-list{grid-template-columns:repeat(2,minmax(0,1fr))}.section-heading{align-items:flex-start}.product-visual{height:165px}.category-result{padding:.85rem}}
+
+    /* Presentación individual para cada artículo */
+    .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+    .product-card{transition:transform .18s ease,box-shadow .18s ease}
+    .product-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #292d3214}
+    .product-visual{height:205px;background:#f5f3f8}
+    .product-visual img{object-fit:cover;object-position:center}
+    .product-note{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+    @media(max-width:900px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.product-grid{grid-template-columns:1fr}.product-visual{height:210px}}
+
+
+    .product-note{display:flex;flex-direction:column;align-items:stretch;gap:.8rem;border-top:1px solid var(--p-border);padding-top:.8rem;margin-top:auto}
+    .product-note-text{font-size:.82rem;color:var(--p-muted);line-height:1.45}
+    .product-contact-button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;width:100%;border:0;border-radius:10px;background:var(--p-purple);color:#fff;padding:.78rem .9rem;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+    .product-contact-button:hover{background:#5942cc;transform:translateY(-1px)}
+    .product-contact-button:focus-visible,.contact-modal button:focus-visible,.contact-modal a:focus-visible{outline:3px solid #bdb0ff;outline-offset:2px}
+    .contact-modal{width:min(560px,calc(100% - 2rem));max-height:min(82vh,720px);padding:0;border:0;border-radius:18px;box-shadow:0 24px 80px #17151b55;color:var(--p-text)}
+    .contact-modal::backdrop{background:#17151b88;backdrop-filter:blur(2px)}
+    .contact-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.2rem 1.25rem .8rem;border-bottom:1px solid var(--p-border)}
+    .contact-modal-header h3{margin:0 0 .35rem;font-size:1.25rem}
+    .contact-modal-header p{margin:0;color:var(--p-muted);line-height:1.45;font-size:.92rem}
+    .contact-modal-close{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;background:#f1edff;color:#5541ca;font-size:1.25rem;cursor:pointer}
+    .contact-modal-content{padding:1rem 1.25rem 1.25rem;overflow:auto}
+    .contact-refugee-list{display:grid;gap:.8rem}
+    .contact-refugee-card{border:1px solid var(--p-border);border-radius:12px;padding:.9rem}
+    .contact-refugee-card h4{margin:0 0 .35rem;font-size:1rem}
+    .contact-refugee-card p{margin:.2rem 0;color:var(--p-muted);font-size:.88rem;line-height:1.45}
+    .contact-refugee-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+    .contact-refugee-actions a{display:inline-flex;align-items:center;justify-content:center;padding:.55rem .8rem;border-radius:8px;background:var(--p-purple-light);color:#5541ca;text-decoration:none;font-size:.86rem;font-weight:800}
+    .contact-refugee-actions a:hover{background:#e6dfff}
+    .contact-modal-status{padding:.8rem;border-radius:10px;background:#f8f7fb;color:var(--p-muted);line-height:1.5}
+    @media(max-width:600px){.contact-modal-header,.contact-modal-content{padding-left:1rem;padding-right:1rem}}
   </style>
 </head>
 <body>
@@ -55,200 +118,385 @@
     </nav>
   </div>
 </header>
-
 <main class="products-page">
   <section class="products-hero">
-    <span class="products-kicker">🛍️ Tienda y donación de insumos</span>
-    <h1>Productos recomendados y catálogo</h1>
-    <p>Selecciona una mascota para consultar los artículos que necesita. También puedes explorar los productos de apoyo registrados por los refugios participantes.</p>
+    <span class="products-kicker">🛍️ Catálogo de apoyo para mascotas</span>
+    <h1>Explora productos para mascotas</h1>
+    <p>Selecciona una categoría y los productos correspondientes aparecerán aquí mismo, sin abrir correos ni llevarte a otra página.</p>
   </section>
-
-  <section aria-label="Seleccionar mascota">
-    <div class="pet-picker">
-      <label for="mascotaSel">🐾 Mascota:</label>
-      <select id="mascotaSel"><option value="">Cargando mascotas...</option></select>
-      <span class="pet-tag" id="petTag">Selecciona una mascota</span>
+  <section aria-labelledby="categoriasTitulo">
+    <div class="section-heading"><h2 id="categoriasTitulo">¿Qué tipo de producto buscas?</h2></div>
+    <div class="category-list" id="categoryList" aria-label="Tipos de productos">
+      <button class="category-button" type="button" data-category="Alimentación" aria-pressed="true"><span class="category-icon">🥣</span><span>Alimentación</span></button>
+      <button class="category-button" type="button" data-category="Juguetes" aria-pressed="false"><span class="category-icon">🧸</span><span>Juguetes</span></button>
+      <button class="category-button" type="button" data-category="Descanso" aria-pressed="false"><span class="category-icon">🛏️</span><span>Descanso</span></button>
+      <button class="category-button" type="button" data-category="Paseo" aria-pressed="false"><span class="category-icon">🦮</span><span>Paseo y movilidad</span></button>
+      <button class="category-button" type="button" data-category="Higiene" aria-pressed="false"><span class="category-icon">🧼</span><span>Higiene</span></button>
+      <button class="category-button" type="button" data-category="Salud" aria-pressed="false"><span class="category-icon">🩺</span><span>Salud y cuidado</span></button>
+      <button class="category-button" type="button" data-category="Hidratación" aria-pressed="false"><span class="category-icon">💧</span><span>Hidratación</span></button>
+      <button class="category-button" type="button" data-category="Accesorios" aria-pressed="false"><span class="category-icon">📦</span><span>Accesorios</span></button>
     </div>
-    <div class="recommendation-note" id="recommendationNote">✨ Las recomendaciones aparecerán cuando se carguen las mascotas.</div>
+    <div class="category-result" aria-live="polite">
+      <div class="category-result-header">
+        <div><h3 id="categoryTitle">Productos de alimentación</h3><p id="categoryDescription">Opciones de alimento para perros y gatos.</p></div>
+        <span class="catalog-count" id="categoryCount">3 opciones</span>
+      </div>
+      <div id="catalogGrid" class="product-grid" aria-live="polite"></div>
+    </div>
+    <p class="catalog-help">Estas son recomendaciones de artículos que pueden necesitar las mascotas. Patitas no vende productos ni procesa pagos desde esta página.</p>
   </section>
-
-  <section>
-    <div class="section-heading">
-      <h2>⭐ Recomendados para esta mascota</h2>
-    </div>
-    <p class="section-subtitle">Estos artículos provienen de la lista de productos de apoyo que el refugio registró en la ficha de cada mascota.</p>
-    <div id="recommendedGrid" class="product-grid">
-      <div class="loading-state">Cargando recomendaciones...</div>
-    </div>
-  </section>
-
-  <section>
-    <div class="section-heading">
-      <h2>📦 Lista completa de productos</h2>
-      <span class="catalog-count" id="catalogCount"></span>
-    </div>
-    <p class="section-subtitle">Catálogo reunido a partir de los productos de apoyo publicados por las mascotas y sus refugios. Los artículos pueden repetirse si varios refugios los solicitan.</p>
-    <div id="catalogGrid" class="product-grid">
-      <div class="loading-state">Cargando productos...</div>
-    </div>
-  </section>
-
-  <aside class="support-info">
-    💜 <strong>¿Cómo apoyar?</strong> Patitas no procesa pagos ni compras. Al seleccionar «Consultar / apoyar», podrás contactar directamente al refugio para confirmar disponibilidad, cantidades y forma de entrega.
-  </aside>
 </main>
 
-<footer>
-  <div class="footer-bottom">
-    <p>© 2026 Patitas · <a href="index.html">Inicio</a> · <a href="mascotas.html">Mascotas</a></p>
+<dialog class="contact-modal" id="contactModal" aria-labelledby="contactModalTitle">
+  <div class="contact-modal-header">
+    <div>
+      <h3 id="contactModalTitle">Contactar a un refugio</h3>
+      <p id="contactModalDescription">Elige un refugio para consultar por este producto.</p>
+    </div>
+    <button class="contact-modal-close" type="button" id="closeContactModal" aria-label="Cerrar">×</button>
   </div>
-</footer>
-
+  <div class="contact-modal-content">
+    <div class="contact-refugee-list" id="contactRefugeeList" aria-live="polite">
+      <p class="contact-modal-status">Cargando refugios...</p>
+    </div>
+  </div>
+</dialog>
+<footer><div class="footer-bottom"><p>© 2026 Patitas · <a href="index.html">Inicio</a> · <a href="mascotas.html">Mascotas</a></p></div></footer>
 <script>
 'use strict';
 
-const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[char]);
+// Cada artículo tiene su propia fotografía. Son imágenes ilustrativas de artículos reales.
+const CATALOGO = {
+  'Alimentación': {
+    descripcion: 'Opciones de alimento para perros y gatos.',
+    productos: [
+      {
+        nombre: 'Croquetas para perro adulto',
+        descripcion: 'Alimento seco de acuerdo con la edad, tamaño y necesidades de cada perro.',
+        foto: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Perro junto a su plato de alimento seco',
+        fuente: 'https://unsplash.com/'
+      },
+      {
+        nombre: 'Croquetas para gato',
+        descripcion: 'Alimento completo para gatos; revisa que corresponda a su etapa de vida.',
+        foto: 'https://images.unsplash.com/photo-1764576504536-dbdfa4cb1d9a?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Gato comiendo croquetas de un plato',
+        fuente: 'https://unsplash.com/photos/orange-cat-eating-dry-food-from-a-bowl-1V1xzKSqR14'
+      },
+      {
+        nombre: 'Alimento húmedo',
+        descripcion: 'Una alternativa para complementar la alimentación de perros o gatos.',
+        foto: 'https://www.weruva.com/cdn/shop/files/4472_813778018364_20Meal_20Or_20No_20Deal_2030oz_20Can_686fdfb9-b33b-456e-a19f-68055c5a41f1.png?v=1757263799&width=1000',
+        alt: 'Lata de alimento húmedo para gato',
+        fuente: 'https://www.weruva.com/collections/weruva-cat-pate/products/meal-or-no-deal-cat-can'
+      }
+    ]
+  },
+  'Juguetes': {
+    descripcion: 'Juguetes para mantener a las mascotas activas y entretenidas.',
+    productos: [
+      {
+        nombre: 'Pelota resistente',
+        descripcion: 'Para juegos de búsqueda y actividad supervisada.',
+        foto: 'https://images.unsplash.com/photo-1742647774960-03518e57c026?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Perro jugando a buscar una pelota',
+        fuente: 'https://unsplash.com/photos/dog-is-happily-playing-fetch-with-its-ball-Adf4Wk-hP-8'
+      },
+      {
+        nombre: 'Juguete de cuerda',
+        descripcion: 'Opción para juegos interactivos con perros.',
+        foto: 'https://headsupfortails.com/cdn/shop/files/DSC_6410copy.jpg?v=1759149864&width=1200',
+        alt: 'Juguete de cuerda trenzada con pelota para perro',
+        fuente: 'https://headsupfortails.com/products/tlc-twist-n-toss-yellow-blue-rope-toy-for-dog'
+      },
+      {
+        nombre: 'Juguete para perro',
+        descripcion: 'Un juguete ligero para fomentar el juego y la actividad diaria.',
+        foto: 'https://images.unsplash.com/photo-1761578306021-8b008412f4b5?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Perro pequeño jugando con su juguete',
+        fuente: 'https://unsplash.com/photos/a-small-dog-plays-with-a-toy-Z2ihKGiAWms'
+      }
+    ]
+  },
+  'Descanso': {
+    descripcion: 'Artículos para que perros y gatos tengan un lugar cómodo para descansar.',
+    productos: [
+      {
+        nombre: 'Cama acolchada',
+        descripcion: 'Elige un tamaño adecuado para que la mascota pueda recostarse cómodamente.',
+        foto: 'https://images.unsplash.com/photo-1541587631252-1690b345feca?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Perro descansando en una cama para mascotas',
+        fuente: 'https://unsplash.com/photos/dog-sleeping-on-bed-Nhgva0MVRmc'
+      },
+      {
+        nombre: 'Manta suave',
+        descripcion: 'Una manta cómoda y lavable para su espacio de descanso.',
+        foto: 'https://petandco.ch/cdn/shop/files/Gemini_Generated_Image_jyix3wjyix3wjyix_8e73b846-1700-471a-ac44-42847940ec3f.png?v=1767437978&width=1200',
+        alt: 'Perro descansando sobre una cama acolchada',
+        fuente: 'https://petandco.ch/products/kingston-basic-luxury-dog-bed-with-orthoptic-visco-foam'
+      },
+      {
+        nombre: 'Colchoneta para mascota',
+        descripcion: 'Superficie cómoda y fácil de colocar en distintos espacios.',
+        foto: 'https://biogrand-samara.ru/assets/images/content/blog/lejanka3.jpg',
+        alt: 'Perro acostado sobre una colchoneta acolchada',
+        fuente: 'https://biogrand-samara.ru/blog/lejanka-dlya-sobaki'
+      }
+    ]
+  },
+  'Paseo': {
+    descripcion: 'Accesorios para paseos y traslados seguros.',
+    productos: [
+      {
+        nombre: 'Arnés ajustable',
+        descripcion: 'Debe quedar bien ajustado sin lastimar ni limitar el movimiento.',
+        foto: 'https://www.kingtalepets.com/kingtalepets/2025/09/26/8f3324ce5b2f5d45deca388e4447c2bb.png',
+        alt: 'Conjunto de arnés, collar y correa para perro',
+        fuente: 'https://kingtalepets.com/'
+      },
+      {
+        nombre: 'Correa resistente',
+        descripcion: 'Accesorio para pasear al perro de forma controlada.',
+        foto: 'https://www.dofos.co.uk/cdn/shop/files/RunRuff-Complete-Set-Orange.jpg?crop=center&height=1200&v=1748435844&width=1200',
+        alt: 'Correa y arnés para paseo de perro',
+        fuente: 'https://www.dofos.co.uk/products/runruff-complete-set-orange'
+      },
+      {
+        nombre: 'Collar con placa',
+        descripcion: 'Permite colocar datos de contacto para identificar a la mascota.',
+        foto: 'https://www.countryandhome.co.uk/image_resize/crop/mw1500/mh750/products/5229/brown-leather-dog-collar-with-tag-3.jpg',
+        alt: 'Collar de piel con placa de identificación',
+        fuente: 'https://www.countryandhome.co.uk/dog-accessories/personalised-classic-brown-leather-dog-collar-with-tag/'
+      }
+    ]
+  },
+  'Higiene': {
+    descripcion: 'Productos básicos para mantener limpio el espacio y el pelaje.',
+    productos: [
+      {
+        nombre: 'Arena sanitaria para gato',
+        descripcion: 'Arena para el arenero, elegida según las necesidades del gato.',
+        foto: 'https://cdn.shopify.com/s/files/1/0573/4848/9309/files/132216000191-Bosscat-Deluxe-Litter-Tray-Combo_002.jpg?v=1700346250',
+        alt: 'Kit de arenero y arena sanitaria para gato',
+        fuente: 'https://www.petstock.co.nz/products/bosscat-deluxe-litter-tray-combo'
+      },
+      {
+        nombre: 'Shampoo para mascotas',
+        descripcion: 'Utiliza productos formulados para animales y adecuados para su piel.',
+        foto: 'https://therichpet.com/cdn/shop/files/richpet-long-coat-pet-shampoo-300ml-nourishing-care-for-soft-tangle-free-fur-optional-bath-brush-comborichpet-store-5601206.jpg?v=1758694114&width=1000',
+        alt: 'Botella de shampoo para mascotas con cepillo de baño',
+        fuente: 'https://therichpet.com/collections/shampoo'
+      },
+      {
+        nombre: 'Cepillo de aseo',
+        descripcion: 'Ayuda a retirar pelo suelto y mantener el pelaje cuidado.',
+        foto: 'https://modibeaphar.com/cdn/shop/files/BeapharCatGroomingCombo.jpg?v=1763061586',
+        alt: 'Cepillo y productos de aseo para gato',
+        fuente: 'https://modibeaphar.com/products/beaphar-cat-grooming-combo'
+      }
+    ]
+  },
+  'Salud': {
+    descripcion: 'Materiales de apoyo para el cuidado, siguiendo indicaciones veterinarias.',
+    productos: [
+      {
+        nombre: 'Gasas estériles',
+        descripcion: 'Material que puede ser útil en los cuidados indicados por un veterinario.',
+        foto: 'https://drquazipetcare.com/images/first-aid-kit.png',
+        alt: 'Kit de primeros auxilios para mascotas con gasas y material de curación',
+        fuente: 'https://drquazipetcare.com/articles'
+      },
+      {
+        nombre: 'Vendas y material de curación',
+        descripcion: 'Su uso debe realizarse de acuerdo con indicaciones del personal veterinario.',
+        foto: 'https://media.adeo.com/mkp/ed8a1f9086cf120757c8bcfbaaba1b23/media.jpg?fit=bounds&format=jpg&height=1200&quality=80&width=1200',
+        alt: 'Estuche veterinario con vendas, gasas y material de primeros auxilios',
+        fuente: 'https://www.leroymerlin.fr/produits/trixie-set-bandages-premier-secours-pour-chats-et-chiens-85642873.html'
+      },
+      {
+        nombre: 'Atención veterinaria',
+        descripcion: 'Las revisiones y los productos de salud deben elegirse con orientación profesional.',
+        foto: 'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Atención de una mascota en consulta veterinaria',
+        fuente: 'https://unsplash.com/'
+      }
+    ]
+  },
+  'Hidratación': {
+    descripcion: 'Recipientes y accesorios para que las mascotas tengan agua disponible.',
+    productos: [
+      {
+        nombre: 'Plato para agua',
+        descripcion: 'Recipiente estable y fácil de lavar para el uso diario.',
+        foto: 'https://cdn11.bigcommerce.com/s-i8rmeakles/images/stencil/1280x1280/products/680/1358/4__37255.1743004889.png?c=1',
+        alt: 'Perro tomando agua de un plato en el exterior',
+        fuente: 'https://lovingpetsproducts.com/dolce-bamboo/'
+      },
+      {
+        nombre: 'Bebedero tipo fuente',
+        descripcion: 'Hace circular el agua y puede ser una opción para algunos gatos y perros.',
+        foto: 'https://cdn.leroymerlin.com.br/products/bebedouro_comedouro_fonte_copo_agua_racao_gato_cachorro_pet_v_1569764077_d896_600x600.jpg',
+        alt: 'Fuente de agua y bebedero portátil para mascotas',
+        fuente: 'https://www.leroymerlin.com.br/bebedouro-comedouro-fonte-copo-agua-racao-gato-cachorro-pet-viagem-passeio-portatil-bomba-filtro-2-5-litros_1569764077'
+      },
+      {
+        nombre: 'Botella portátil',
+        descripcion: 'Permite llevar agua cuando la mascota sale de casa.',
+        foto: 'https://images.unsplash.com/photo-1544795189-cedab023f229?auto=format&fit=crop&w=1000&q=85',
+        alt: 'Mascota bebiendo agua',
+        fuente: 'https://unsplash.com/'
+      }
+    ]
+  },
+  'Accesorios': {
+    descripcion: 'Accesorios útiles para el día a día y los traslados.',
+    productos: [
+      {
+        nombre: 'Transportadora ventilada',
+        descripcion: 'Ayuda a trasladar a gatos y perros pequeños de forma segura.',
+        foto: 'https://elandbag.com/assets/img/gallery/pet-carrier-bag-airline/pet-carrier-bag-airline-2.webp',
+        alt: 'Transportadora ventilada para gato',
+        fuente: 'https://elandbag.com/products/pet-carrier-bag-airline.html'
+      },
+      {
+        nombre: 'Bolsa de viaje para mascota',
+        descripcion: 'Una opción para transportar mascotas pequeñas con comodidad.',
+        foto: 'https://www.hola.com/horizon/original_aspect_ratio/2862576b89ca-morpilot-transportin-perro-gato.jpg',
+        alt: 'Bolsa transportadora para mascota con correa y plato plegable',
+        fuente: 'https://www.hola.com/seleccion/20250401823691/nuestras-expertas-en-compras-de-hola-seleccionan-sus-compras-imprescindibles-para-abril/'
+      },
+      {
+        nombre: 'Transportadora con acceso frontal',
+        descripcion: 'Revisa el tamaño, la ventilación y los cierres antes de elegirla.',
+        foto: 'https://images.tcdn.com.br/img/img_prod/924082/bolsa_de_transporte_para_pet_de_pequeno_porte_ate_8_kg_129_1_cc7c8e69f30ae24cdea41147dff8f486_20221031160421.jpg',
+        alt: 'Gato dentro de una bolsa transportadora de viaje',
+        fuente: 'https://www.mighor.com.br/cachorros/bolsa-de-transporte-passeio-para-pet-animal-de-estimacao-cachorro-cao-gato-129'
+      }
+    ]
+  }
+};
 
-let mascotas = [];
-let refugios = [];
-
-const mascotaSel = document.getElementById('mascotaSel');
-const recommendedGrid = document.getElementById('recommendedGrid');
+const categoryList = document.getElementById('categoryList');
 const catalogGrid = document.getElementById('catalogGrid');
+const categoryTitle = document.getElementById('categoryTitle');
+const categoryDescription = document.getElementById('categoryDescription');
+const categoryCount = document.getElementById('categoryCount');
 
-function obtenerProductos(mascota) {
-  const raw = mascota?.productosApoyo;
-  if (Array.isArray(raw)) return raw.map(item => String(item).trim()).filter(Boolean);
-  if (typeof raw === 'string') return raw.split(/[\n,;]+/).map(item => item.trim()).filter(Boolean);
-  return [];
+function escapar(texto) {
+  return String(texto).replace(/[&<>"']/g, caracter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[caracter]));
 }
 
-function buscarRefugio(mascota) {
-  return refugios.find(refugio => String(refugio.id) === String(mascota?.refugioId)) || {};
-}
+function mostrarCategoria(nombreCategoria) {
+  const categoria = CATALOGO[nombreCategoria];
+  if (!categoria) return;
 
-function enlaceContacto(refugio, nombreMascota) {
-  const whatsapp = String(refugio.whatsapp || '').replace(/\D/g, '');
-  const mensaje = encodeURIComponent(`Hola, quisiera apoyar o consultar por los productos que necesita ${nombreMascota}.`);
-  if (whatsapp) return `https://wa.me/${whatsapp}?text=${mensaje}`;
-  if (refugio.correoContacto || refugio.correo) {
-    const correo = refugio.correoContacto || refugio.correo;
-    return `mailto:${correo}?subject=${encodeURIComponent('Apoyo de productos para ' + nombreMascota)}`;
-  }
-  return '';
-}
-
-function iconoProducto(nombre) {
-  const text = nombre.toLowerCase();
-  if (/alimento|croqueta|comida|lata/.test(text)) return '🥣';
-  if (/juguete|pelota|catnip|cascabel|rascador/.test(text)) return '🧸';
-  if (/cama|manta|colch|descanso/.test(text)) return '🛏️';
-  if (/arn[eé]s|silla|rueda|movilidad|soporte/.test(text)) return '🐾';
-  if (/medicina|curaci[oó]n|salud|gasa/.test(text)) return '🩺';
-  if (/arena|higiene|shampoo|limpieza/.test(text)) return '🧼';
-  if (/agua|bebedero|fuente|hidrat/.test(text)) return '💧';
-  return '📦';
-}
-
-function etiquetaProducto(nombre) {
-  const text = nombre.toLowerCase();
-  if (/alimento|croqueta|comida/.test(text)) return 'Alimentación';
-  if (/juguete|pelota|catnip|cascabel|rascador/.test(text)) return 'Estimulación';
-  if (/cama|manta|colch/.test(text)) return 'Descanso';
-  if (/arn[eé]s|silla|rueda|movilidad|soporte/.test(text)) return 'Movilidad';
-  if (/medicina|curaci[oó]n|salud/.test(text)) return 'Salud';
-  if (/arena|higiene|shampoo|limpieza/.test(text)) return 'Higiene';
-  if (/agua|bebedero|fuente|hidrat/.test(text)) return 'Hidratación';
-  return 'Apoyo';
-}
-
-function tarjetaProducto(nombre, mascota, refugio, recomendacion = false) {
-  const contacto = enlaceContacto(refugio, mascota?.nombre || 'la mascota');
-  const nombreRefugio = refugio.nombre || mascota?.refugioNombre || 'Refugio participante';
-  return `
-    <article class="product-card">
-      <div class="product-visual" aria-hidden="true">${iconoProducto(nombre)}</div>
-      <div class="product-body">
-        <span class="product-label">${recomendacion ? `Ideal para ${escapeHTML(mascota.nombre)}` : escapeHTML(etiquetaProducto(nombre))}</span>
-        <h3>${escapeHTML(nombre)}</h3>
-        <p>${recomendacion ? `Artículo registrado como apoyo para ${escapeHTML(mascota.nombre)}.` : 'Artículo solicitado por un refugio participante de Patitas.'}</p>
-        <div class="product-meta">🏠 ${escapeHTML(nombreRefugio)}</div>
-        ${contacto ? `<div class="product-actions"><a href="${escapeHTML(contacto)}" target="_blank" rel="noopener noreferrer">Consultar / apoyar</a></div>` : '<p class="product-meta">El refugio no ha publicado un medio de contacto.</p>'}
-      </div>
-    </article>`;
-}
-
-function render() {
-  const mascota = mascotas.find(item => String(item.id) === mascotaSel.value);
-  const tag = document.getElementById('petTag');
-  const note = document.getElementById('recommendationNote');
-
-  if (!mascota) {
-    tag.textContent = 'Selecciona una mascota';
-    note.textContent = 'Selecciona una mascota para consultar sus productos de apoyo.';
-    recommendedGrid.innerHTML = '<div class="empty-state">Selecciona una mascota para ver sus recomendaciones.</div>';
-  } else {
-    const productos = obtenerProductos(mascota);
-    const refugio = buscarRefugio(mascota);
-    tag.textContent = `${mascota.especie || 'Mascota'} • ${mascota.tamano || 'Tamaño no indicado'}`;
-    note.innerHTML = `✨ <strong>Ideal para ${escapeHTML(mascota.nombre)}:</strong> artículos de apoyo registrados por su refugio.`;
-    recommendedGrid.innerHTML = productos.length
-      ? productos.map(nombre => tarjetaProducto(nombre, mascota, refugio, true)).join('')
-      : '<div class="empty-state">El refugio todavía no ha agregado productos de apoyo para esta mascota.</div>';
-  }
-
-  const catalogo = [];
-  mascotas.forEach(item => {
-    obtenerProductos(item).forEach(nombre => {
-      catalogo.push({ nombre, mascota: item, refugio: buscarRefugio(item) });
-    });
+  categoryList.querySelectorAll('[data-category]').forEach(boton => {
+    boton.setAttribute('aria-pressed', String(boton.dataset.category === nombreCategoria));
   });
 
-  document.getElementById('catalogCount').textContent = `${catalogo.length} artículo(s) registrados`;
-  catalogGrid.innerHTML = catalogo.length
-    ? catalogo.map(item => tarjetaProducto(item.nombre, item.mascota, item.refugio, false)).join('')
-    : '<div class="empty-state">Todavía no hay productos de apoyo registrados por los refugios.</div>';
+  categoryTitle.textContent = `Productos de ${nombreCategoria.toLowerCase()}`;
+  categoryDescription.textContent = categoria.descripcion;
+  categoryCount.textContent = `${categoria.productos.length} opciones`;
+
+  catalogGrid.innerHTML = categoria.productos.map(producto => `
+    <article class="product-card">
+      <div class="product-visual">
+        <img src="${escapar(producto.foto)}" alt="${escapar(producto.alt)}" loading="lazy" decoding="async"
+             onerror="this.hidden=true;this.parentElement.querySelector('.product-fallback').hidden=false">
+        <span class="product-fallback" hidden aria-hidden="true">🐾</span>
+      </div>
+      <div class="product-body">
+        <span class="product-label">${escapar(nombreCategoria)}</span>
+        <h4>${escapar(producto.nombre)}</h4>
+        <p>${escapar(producto.descripcion)}</p>
+        <div class="product-note">
+          <span class="product-note-text">Artículo de referencia · Imagen ilustrativa. Consulta directamente con un refugio si puede conseguirlo y cuál sería su costo.</span>
+          <button class="product-contact-button" type="button" data-contact-product="${escapar(producto.nombre)}">Consultar con un refugio</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
 }
 
-async function iniciar() {
+const contactModal = document.getElementById('contactModal');
+const contactModalDescription = document.getElementById('contactModalDescription');
+const contactRefugeeList = document.getElementById('contactRefugeeList');
+const closeContactModal = document.getElementById('closeContactModal');
+let refugiosCache = null;
+let productoConsultado = '';
+
+function construirMensajeProducto(nombreRefugio) {
+  return `Hola, me interesa el artículo "${productoConsultado}" que vi en Patitas. ¿Podrían decirme si lo tienen disponible, si pueden conseguirlo o dónde podría comprarlo, y cuál es su precio?`;
+}
+
+function crearEnlacesContacto(refugio) {
+  const enlaces = [];
+  const mensaje = construirMensajeProducto(refugio.nombre || 'el refugio');
+  const whatsapp = String(refugio.whatsapp || '').replace(/\D/g, '');
+  if (whatsapp && whatsapp.length >= 10 && whatsapp.length <= 15) {
+    enlaces.push(`<a href="https://wa.me/${whatsapp}?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+  }
+  const telefono = String(refugio.telefono || '').replace(/[^\d+]/g, '');
+  if (telefono) enlaces.push(`<a href="tel:${escapar(telefono)}">Llamar</a>`);
+  const correo = String(refugio.correoContacto || refugio.correo || '').trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    const asunto = `Consulta por ${productoConsultado}`;
+    enlaces.push(`<a href="mailto:${encodeURIComponent(correo)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(mensaje)}">Correo</a>`);
+  }
+  return enlaces.length ? enlaces.join('') : '<span class="contact-modal-status">Este refugio todavía no ha publicado teléfono, WhatsApp ni correo de contacto.</span>';
+}
+
+async function abrirContactosRefugios(nombreProducto) {
+  productoConsultado = nombreProducto;
+  contactModalDescription.textContent = `Consulta por “${nombreProducto}”. Elige un refugio para preguntar si puede conseguirlo y conocer su precio.`;
+  contactRefugeeList.innerHTML = '<p class="contact-modal-status">Cargando refugios...</p>';
+  contactModal.showModal();
+
   try {
-    const [respuestaMascotas, respuestaRefugios] = await Promise.all([
-      fetch('/api/mascotas'),
-      fetch('/api/refugios')
-    ]);
-    if (!respuestaMascotas.ok) throw new Error(`Error al consultar mascotas (${respuestaMascotas.status}).`);
-    if (!respuestaRefugios.ok) throw new Error(`Error al consultar refugios (${respuestaRefugios.status}).`);
-
-    const datosMascotas = await respuestaMascotas.json();
-    refugios = await respuestaRefugios.json();
-
-    if (!Array.isArray(datosMascotas) || !Array.isArray(refugios)) {
-      throw new Error('La API no devolvió el formato de datos esperado.');
+    if (!refugiosCache) {
+      const respuesta = await fetch('/api/refugios');
+      if (!respuesta.ok) throw new Error('No fue posible consultar los refugios.');
+      const datos = await respuesta.json();
+      if (!Array.isArray(datos)) throw new Error('La respuesta de refugios no es válida.');
+      refugiosCache = datos;
     }
 
-    mascotas = datosMascotas.filter(item =>
-      ['activo', 'pendiente', 'disponible'].includes(String(item.estado || '').trim().toLowerCase())
-    );
+    if (!refugiosCache.length) {
+      contactRefugeeList.innerHTML = '<p class="contact-modal-status">Aún no hay refugios registrados en Patitas.</p>';
+      return;
+    }
 
-    const idUrl = new URLSearchParams(window.location.search).get('mascota');
-    mascotaSel.innerHTML = mascotas.length
-      ? mascotas.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.nombre)} (${escapeHTML(item.especie || 'Mascota')})</option>`).join('')
-      : '<option value="">No hay mascotas disponibles</option>';
-
-    if (idUrl && mascotas.some(item => String(item.id) === idUrl)) mascotaSel.value = idUrl;
-    mascotaSel.addEventListener('change', render);
-    render();
+    contactRefugeeList.innerHTML = refugiosCache.map(refugio => `
+      <article class="contact-refugee-card">
+        <h4>🏡 ${escapar(refugio.nombre || 'Refugio participante')}</h4>
+        <p>${escapar(refugio.descripcion || 'Refugio participante de Patitas.')}</p>
+        ${refugio.ubicacion || refugio.direccionMapa ? `<p>📍 ${escapar(refugio.ubicacion || refugio.direccionMapa)}</p>` : ''}
+        <div class="contact-refugee-actions">${crearEnlacesContacto(refugio)}</div>
+      </article>
+    `).join('');
   } catch (error) {
-    console.error('Error al cargar Productos:', error);
-    recommendedGrid.innerHTML = `<div class="error-state">${escapeHTML(error.message || 'No se pudieron cargar las recomendaciones.')}</div>`;
-    catalogGrid.innerHTML = '<div class="error-state">No se pudo cargar el catálogo. Intenta recargar la página.</div>';
-    mascotaSel.innerHTML = '<option value="">No se pudieron cargar las mascotas</option>';
+    contactRefugeeList.innerHTML = `<p class="contact-modal-status">${escapar(error.message || 'No se pudieron cargar los refugios. Revisa que el servidor esté funcionando.')}</p>`;
   }
 }
 
-iniciar();
+catalogGrid.addEventListener('click', event => {
+  const boton = event.target.closest('[data-contact-product]');
+  if (boton) abrirContactosRefugios(boton.dataset.contactProduct);
+});
+
+closeContactModal.addEventListener('click', () => contactModal.close());
+contactModal.addEventListener('click', event => {
+  if (event.target === contactModal) contactModal.close();
+});
+
+categoryList.addEventListener('click', event => {
+  const boton = event.target.closest('button[data-category]');
+  if (boton) mostrarCategoria(boton.dataset.category);
+});
+
+const categoriaSolicitada = new URLSearchParams(window.location.search).get('categoria');
+mostrarCategoria(CATALOGO[categoriaSolicitada] ? categoriaSolicitada : 'Alimentación');
 </script>
 </body>
 </html>
