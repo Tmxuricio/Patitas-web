@@ -1,174 +1,89 @@
-
-
 <!DOCTYPE html>
-
 <html lang="es">
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Patitas - Mascotas en Adopción</title>
-
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb300' d='M45 10c-2.8 0-5.4 1.3-7.1 3.4-1.5 1.8-2.3 4.1-2.5 6.4-2.8 2.4-5.2 5.4-6.9 8.7-1.6 3.1-2.5 6.6-2.7 10.1-2.2-1.8-4.1-4.1-5.2-6.8-.7-1.8-3.3-1.6-3.7.3-1.2 5.4.1 11.3 3.7 15.6 2.5 3 6.2 4.8 10.1 4.8h14.8c2.2 0 3.7-2.2 2.9-4.2-.7-1.7-2.3-2.8-4.1-2.8h-1.8c.9-3.9 1.5-7.9 1.7-11.9.2-3.4.2-6.9 1.6-10 .8-1.8 2.2-3.3 3.9-4.2 1.8-.9 4-1.2 5.6-2.5 1.5-1.2 1.5-3.6-.2-4.6-2.8-1.6-6.5-2.3-10.1-2.3z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="estilos.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 
-
-
   <style>
-
     .filtros {
-
       max-width: 100%;
-
       margin-bottom: 2.5rem;
-
       padding: 1.5rem;
-
       background: white;
-
       border-radius: 12px;
-
       box-shadow: 0 4px 15px rgba(0,0,0,.05);
-
     }
-
-
 
     .contenedor-filtros {
-
       display: grid;
-
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-
       gap: 1rem;
-
       align-items: end;
-
     }
-
-
 
     .modal-adopcion {
-
       display: none;
-
       position: fixed;
-
       inset: 0;
-
       background: rgba(0,0,0,.55);
-
       z-index: 1000;
-
       justify-content: center;
-
       align-items: center;
-
       padding: 15px;
-
     }
-
-
 
     .modal-adopcion.visible { display: flex; }
 
-
-
     .contenido-modal {
-
       background: white;
-
       width: 100%;
-
       max-width: 480px;
-
       padding: 2rem;
-
       border-radius: 15px;
-
       position: relative;
-
     }
-
-
 
     .contenido-modal h2 {
-
       color: var(--primary-color);
-
       margin-bottom: 1rem;
-
     }
-
-
 
     .cerrar-modal {
-
       position: absolute;
-
       right: 18px;
-
       top: 12px;
-
       border: none;
-
       background: none;
-
       font-size: 1.8rem;
-
       cursor: pointer;
-
     }
-
-
 
     .contenido-modal input,
-
     .contenido-modal textarea {
-
       width: 100%;
-
       padding: 12px;
-
       margin-top: 6px;
-
       border: 1px solid #ddd;
-
       border-radius: 8px;
-
       font: inherit;
-
     }
-
-
 
     .contenido-modal .form-group { margin-bottom: 1rem; }
 
-
-
     #mensajeAdopcion {
-
       margin-top: 12px;
-
       font-size: .9rem;
-
     }
-
-
 
     .ubicacion-mascota {
-
       color: #6c5ce7;
-
       font-weight: 600;
-
       margin-top: 8px;
-
     }
-
 
     .foto-mascota {
       width: 100%;
@@ -205,15 +120,15 @@
     .mapa-refugios-adoptante { width:100%; height:340px; border-radius:12px; overflow:hidden; background:#f1efff; z-index:1; }
     .ayuda-mapa-adoptante { color:#636e72; font-size:.9rem; margin:.5rem 0 1rem; }
     .ficha-completa p { margin: .35rem 0; }
-  
+
     .galeria-mascota{margin-bottom:1rem;text-align:left}
     .foto-principal{width:100%;height:230px;object-fit:contain;background:#f5f4fa;border-radius:12px;display:block}
     .miniaturas-fotos{display:flex;gap:.45rem;overflow-x:auto;padding:.5rem 0}
     .miniaturas-fotos button{border:2px solid transparent;padding:0;border-radius:8px;background:transparent;flex:0 0 58px;cursor:pointer}
     .miniaturas-fotos button.activa{border-color:var(--primary-color)}
     .miniaturas-fotos img{display:block;width:54px;height:48px;object-fit:cover;border-radius:6px}
-    .acciones-tarjeta{display:flex;gap:.55rem;margin-top:1rem}
-    .acciones-tarjeta .btn{flex:1;padding:.65rem .8rem}
+    .acciones-tarjeta{display:flex;gap:.55rem;margin-top:1rem;flex-wrap:wrap}
+    .acciones-tarjeta .btn{flex:1;padding:.65rem .8rem;text-align:center}
 
     .filtros-avanzados{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid #eee}
     .filtros-avanzados summary{cursor:pointer;color:var(--primary-color);font-weight:700;padding:.35rem 0}
@@ -225,154 +140,102 @@
     .controles-carrusel[hidden]{display:none!important}
     .controles-carrusel button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     .contador-carrusel{min-width:72px;text-align:center;font-weight:700;color:#636e72}
+    .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem}
     .grid-cards .slide-mascota{display:contents}
     .grid-cards.modo-carrusel{display:flex;overflow-x:auto;gap:0;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;padding:.25rem .15rem 1rem;scrollbar-width:thin}
     .grid-cards.modo-carrusel .slide-mascota{display:flex;flex:0 0 100%;box-sizing:border-box;justify-content:center;scroll-snap-align:start}
     .grid-cards.modo-carrusel .slide-mascota .card{width:100%;max-width:680px;box-sizing:border-box}
+    .card{background:#fff;padding:1.4rem;border-radius:14px;box-shadow:var(--shadow);text-align:center}
     @media(max-width:600px){.controles-catalogo{justify-content:center}.controles-carrusel{gap:.6rem}.grid-cards.modo-carrusel .slide-mascota .card{padding:1.2rem}}
     .btn-favorito{background:#fff0f5;color:#a61e4d;border:1px solid #f3c2d4}
     .btn-favorito.guardada{background:#ffe3ec;color:#a61e4d}
     @media(max-width:600px){.contenedor-filtros{grid-template-columns:1fr}.foto-principal{height:210px}.contenido-modal{padding:1.2rem;max-height:90vh;overflow:auto}main{padding:0 1rem}.nav-container{align-items:flex-start;flex-direction:column}nav ul{gap:.55rem;flex-wrap:wrap}}
     .contactos-publicos{margin-top:.8rem;padding:.8rem;background:#f8f7ff;border-radius:10px}.contactos-publicos>div{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}.contactos-publicos a{font-size:.88rem;text-decoration:none;background:#eeeafd;color:#5145a5;padding:.45rem .65rem;border-radius:18px}
     .bloque-apoyo{margin-top:1rem;padding:1rem;border:1px solid #e7e2fb;border-radius:12px;background:#fbfaff;text-align:left}.bloque-apoyo h4{margin:0 0 .5rem;color:var(--primary-color)}.lista-productos-apoyo{display:flex;gap:.4rem;flex-wrap:wrap;padding:0;margin:.6rem 0;list-style:none}.lista-productos-apoyo li{font-size:.86rem;background:#eeeafd;color:#5145a5;border-radius:18px;padding:.35rem .65rem}.bloque-apoyo p{font-size:.9rem;margin:.4rem 0}.visor-foto{display:none;position:fixed;inset:0;z-index:3000;background:rgba(15,15,25,.92);padding:2vh 2vw;align-items:center;justify-content:center;overflow:auto}.visor-foto.visible{display:flex}.visor-foto-contenido{width:min(1100px,96vw);max-height:96vh;overflow:auto;background:#fff;border-radius:14px;padding:1rem;position:relative;text-align:center}.visor-foto-cerrar{position:sticky;float:right;top:0;border:0;border-radius:50%;width:42px;height:42px;background:#eee;font-size:1.8rem;cursor:pointer;z-index:2}.visor-foto img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:.4rem auto 1rem;border-radius:10px;background:#f5f4fa}.visor-foto h3{color:var(--primary-color);margin:.4rem}.visor-foto p{margin:.4rem auto;max-width:850px}.foto-principal{cursor:zoom-in}.boton-apoyo{display:inline-block;margin-top:.4rem;text-decoration:none}
+    .accesos-rapidos-catalogo{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
     @media(max-width:600px){.filtros{padding:1rem}.contenedor-filtros{grid-template-columns:1fr}.card{padding:1rem}.foto-mascota{height:210px}.visor-foto{padding:1vh 1vw}.visor-foto-contenido{padding:.7rem}.visor-foto img{max-height:60vh}}
-
-</style>
-
+  </style>
 </head>
 
-
-
 <body>
-
   <header>
-
     <div class="nav-container">
-
       <a href="index.html" class="logo">🐾 Patitas</a>
-
       <nav>
-
         <ul id="menuMascotas" style="display:flex;align-items:center;list-style:none;gap:1rem;flex-wrap:wrap;">
           <li><a href="index.html">Inicio</a></li>
           <li><a href="mascotas.html" class="active">Mascotas</a></li>
-          <li><a href="refugios.html">Refugios</a></li>
+          <li><a href="especiales.html">Cuidados especiales</a></li>
+          <li><a href="productos.html">Productos</a></li>
+          <li><a href="donaciones.html">Donaciones</a></li>
+          <li><a href="refugio.html">Refugios</a></li>
           <li data-refugio-only hidden><a href="publicar.html" class="btn btn-primary" style="padding:.5rem 1rem;">Publicar mascota</a></li>
           <li data-session-only hidden><a id="linkPanelMascotas" href="panel-adoptante.html">Mi panel</a></li>
           <li data-guest-only><a href="acceso.html">Iniciar sesión</a></li>
           <li data-session-only hidden><button id="btnCerrarSesionMascotas" class="btn btn-secondary" type="button">Cerrar sesión</button></li>
         </ul>
-
       </nav>
-
     </div>
-
   </header>
 
-
-
   <main>
-
     <h1 class="page-title">Mascotas Disponibles</h1>
 
-
+    <div class="accesos-rapidos-catalogo">
+      <a href="especiales.html" class="btn btn-special btn-nav">💛 Perritos y gatitos de cuidados especiales</a>
+      <a href="productos.html" class="btn btn-outline btn-nav">🛍️ Productos recomendados</a>
+      <a href="donaciones.html" class="btn btn-secondary btn-nav">💜 Donaciones / PayPal Sandbox</a>
+      <a href="refugio.html#programar-visita" class="btn btn-secondary btn-nav">📅 Programar visita al refugio</a>
+    </div>
 
     <section class="filtros">
-
       <h3 style="margin-bottom:1rem;color:var(--primary-color);">
-
         Filtrar búsqueda
-
       </h3>
 
-
-
       <div class="contenedor-filtros">
-
         <div class="form-group" style="margin-bottom:0;">
-
           <label for="filtroUbicacion">Ubicación:</label>
-
           <select id="filtroUbicacion">
-
             <option value="todos">Todas las ubicaciones</option>
-
           </select>
-
         </div>
 
-
-
         <div class="form-group" style="margin-bottom:0;">
-
           <label for="filtroEspecie">Especie:</label>
-
           <select id="filtroEspecie">
-
             <option value="todos">Todas las especies</option>
-
             <option value="Perro">Perro 🐕</option>
-
             <option value="Gato">Gato 🐈</option>
-
           </select>
-
         </div>
 
-
-
         <div class="form-group" style="margin-bottom:0;">
-
           <label for="filtroTamano">Tamaño:</label>
-
           <select id="filtroTamano">
-
             <option value="todos">Todos los tamaños</option>
-
             <option value="Pequeño">Pequeño</option>
-
             <option value="Mediano">Mediano</option>
-
             <option value="Grande">Grande</option>
-
           </select>
-
         </div>
-
-
 
         <div class="form-group" style="margin-bottom:0;">
-
           <label for="filtroEdad">Edad:</label>
-
           <select id="filtroEdad">
-
             <option value="todos">Todas las edades</option>
-
             <option value="Cachorro">Cachorro</option>
-
             <option value="Adulto">Adulto</option>
-
             <option value="Senior">Senior</option>
-
           </select>
-
         </div>
-
-
 
         <div>
-
           <button id="btnLimpiar" class="btn btn-secondary"
-
                   style="width:100%;padding:.8rem;">
-
             Limpiar filtros
-
           </button>
-
         </div>
-
       </div>
 
       <details class="filtros-avanzados">
@@ -472,10 +335,7 @@
           </div>
         </div>
       </details>
-
     </section>
-
-
 
     <section class="filtros" aria-labelledby="tituloMapaRefugios">
       <h3 id="tituloMapaRefugios" style="margin-bottom:.7rem;color:var(--primary-color);">🗺️ Mapa de refugios participantes</h3>
@@ -499,14 +359,9 @@
     </div>
 
     <div class="grid-cards" id="contenedorMascotas">
-
       <p>Cargando mascotas...</p>
-
     </div>
-
   </main>
-
-
 
   <div class="visor-foto" id="visorFoto" aria-hidden="true">
     <div class="visor-foto-contenido" role="dialog" aria-modal="true" aria-labelledby="visorFotoTitulo">
@@ -519,157 +374,86 @@
   </div>
 
   <div class="modal-adopcion" id="modalAdopcion" aria-hidden="true">
-
-    <div class="contenido-modal" role="dialog" aria-modal="true"
-
-         aria-labelledby="tituloModal">
-
-
-
-      <button type="button" class="cerrar-modal" id="cerrarModal"
-
-              aria-label="Cerrar">×</button>
-
-
-
+    <div class="contenido-modal" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+      <button type="button" class="cerrar-modal" id="cerrarModal" aria-label="Cerrar">×</button>
       <h2 id="tituloModal">Solicitud de adopción</h2>
-
       <p id="mascotaSeleccionada"></p>
       <div id="apoyoDuranteAdopcion"></div>
 
       <form id="formAdopcion">
-
         <div class="form-group">
-
           <label for="nombreAdoptante">Nombre completo:</label>
-
           <input type="text" id="nombreAdoptante" maxlength="100" required>
-
         </div>
 
-
-
         <div class="form-group">
-
           <label for="telefonoAdoptante">Teléfono:</label>
-
-          <input type="tel" id="telefonoAdoptante"
-
-                 maxlength="15" pattern="[0-9]{10,15}"
-
-                 placeholder="10 a 15 dígitos" required>
-
+          <input type="tel" id="telefonoAdoptante" maxlength="15" pattern="[0-9]{10,15}" placeholder="10 a 15 dígitos" required>
         </div>
-
-
 
         <div class="form-group">
-
           <label for="razonAdopcion">¿Por qué deseas adoptar?</label>
-
-          <textarea id="razonAdopcion" rows="4"
-
-                    maxlength="500" required></textarea>
-
+          <textarea id="razonAdopcion" rows="4" maxlength="500" required></textarea>
         </div>
 
-
-
-        <button type="submit" class="btn btn-primary"
-
-                id="btnEnviarSolicitud" style="width:100%;">
-
+        <button type="submit" class="btn btn-primary" id="btnEnviarSolicitud" style="width:100%;">
           Enviar solicitud
-
         </button>
 
-
-
         <p id="mensajeAdopcion" role="status"></p>
-
       </form>
-
     </div>
-
   </div>
 
-
-
   <footer>
-
     <p>© 2026 Patitas. Todos los derechos reservados.</p>
-
   </footer>
 
-
-
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
   <script>
+    const API = '/api';
 
-const API = '/api';
+    let todasLasMascotas = [];
+    let refugios = [];
+    let mascotaSeleccionada = null;
+    let usuarioActual = null;
+    let favoritosUsuario = new Set();
 
-
-
-let todasLasMascotas = [];
-
-let refugios = [];
-
-let mascotaSeleccionada = null;
-let usuarioActual = null;
-let favoritosUsuario = new Set();
-
-
-
-const contenedor = document.getElementById('contenedorMascotas');
-
-const modal = document.getElementById('modalAdopcion');
-
-const formulario = document.getElementById('formAdopcion');
-
-
+    const contenedor = document.getElementById('contenedorMascotas');
+    const modal = document.getElementById('modalAdopcion');
+    const formulario = document.getElementById('formAdopcion');
 
     function escaparHTML(valor) {
-
-return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
-
-        '&': '&amp;',
-
-        '<': '&lt;',
-
-        '>': '&gt;',
-
+      return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&',
+        '<': '<',
+        '>': '>',
         '"': '"',
-
-        "'": '&#039;'
-
+        "'": '''
       })[caracter]);
-
     }
-
-
 
     function obtenerRefugio(refugioId) {
-
-return refugios.find(r => String(r.id) === String(refugioId));
-
+      return refugios.find(r => String(r.id) === String(refugioId));
     }
-
 
     function contactosRefugioHTML(refugio) {
       if (!refugio) return '';
-      const botones=[];
-      const whatsapp=String(refugio.whatsapp||'').replace(/\D/g,'');
-      if(whatsapp) botones.push(`<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
-      if(refugio.telefono) botones.push(`<a href="tel:${String(refugio.telefono).replace(/[^\d+]/g,'')}">Llamar</a>`);
-      const correo=refugio.correoContacto||refugio.correo;
-      if(correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) botones.push(`<a href="mailto:${encodeURIComponent(correo)}">Correo</a>`);
-      for(const [campo,label] of [['facebook','Facebook'],['instagram','Instagram'],['sitioWeb','Sitio web']]){
-        const valor=String(refugio[campo]||'');try{const u=new URL(valor);if(u.protocol==='https:')botones.push(`<a href="${escaparHTML(u.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`);}catch{}
+      const botones = [];
+      const whatsapp = String(refugio.whatsapp || '').replace(/\D/g, '');
+      if (whatsapp) botones.push(`<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+      if (refugio.telefono) botones.push(`<a href="tel:${String(refugio.telefono).replace(/[^\d+]/g, '')}">Llamar</a>`);
+      const correo = refugio.correoContacto || refugio.correo;
+      if (correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) botones.push(`<a href="mailto:${encodeURIComponent(correo)}">Correo</a>`);
+      for (const [campo, label] of [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['sitioWeb', 'Sitio web']]) {
+        const valor = String(refugio[campo] || '');
+        try {
+          const u = new URL(valor);
+          if (u.protocol === 'https:') botones.push(`<a href="${escaparHTML(u.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+        } catch {}
       }
-      return botones.length?`<div class="contactos-publicos"><strong>Contactar al refugio:</strong><div>${botones.join('')}</div></div>`:'';
+      return botones.length ? `<div class="contactos-publicos"><strong>Contactar al refugio:</strong><div>${botones.join('')}</div></div>` : '';
     }
-
 
     function productosRecomendadosParaMascota(mascota) {
       const personalizados = Array.isArray(mascota.productosApoyo)
@@ -705,107 +489,85 @@ return refugios.find(r => String(r.id) === String(refugioId));
       const correo = String(refugio?.correoContacto || refugio?.correo || '').trim();
       if (whatsapp) enlace = `<a class="btn btn-secondary boton-apoyo" href="https://wa.me/${whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>`;
       else if (correo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) enlace = `<a class="btn btn-secondary boton-apoyo" href="mailto:${encodeURIComponent(correo)}?subject=${encodeURIComponent('Apoyo para el refugio')}&body=${mensaje}">Consultar por correo</a>`;
-      return `<section class="bloque-apoyo"><h4>¿Cómo quisieras apoyar al refugio?</h4><p>Puedes preguntar por una donación voluntaria o apoyar con artículos. Patitas no procesa pagos ni recibe datos de tarjetas.</p>${instrucciones}${productos.length ? `<p><strong>Productos que pueden ser útiles para ${escaparHTML(mascota.nombre)}:</strong></p><ul class="lista-productos-apoyo">${productos.map(x => `<li>${escaparHTML(x)}</li>`).join('')}</ul>` : ''}${enlace || '<p>Este refugio aún no ha agregado un medio público de contacto para coordinar el apoyo.</p>'}</section>`;
+      return `<section class="bloque-apoyo"><h4>¿Cómo quisieras apoyar al refugio?</h4><p>Puedes preguntar por una donación voluntaria o apoyar con artículos. Patitas no procesa pagos ni recibe datos de tarjetas.</p>${instrucciones}${productos.length ? `<p><strong>Productos que pueden ser útiles para ${escaparHTML(mascota.nombre)}:</strong></p><ul class="lista-productos-apoyo">${productos.map(x => `<li>${escaparHTML(x)}</li>`).join('')}</ul>` : ''}${enlace || '<p>Este refugio aún no ha agregado un medio público de contacto para coordinar el apoyo.</p>'}<p><a class="boton-apoyo" href="productos.html" style="color:var(--primary-color);font-weight:600;">Ver todos los productos recomendados ›</a></p></section>`;
     }
 
     function obtenerUbicacion(mascota) {
-
-const refugio = obtenerRefugio(mascota.refugioId);
-
-const tieneCoordenadas = refugio && refugio.latitud !== null && refugio.latitud !== undefined && refugio.longitud !== null && refugio.longitud !== undefined && Number.isFinite(Number(refugio.latitud)) && Number.isFinite(Number(refugio.longitud));
-return tieneCoordenadas && refugio.direccionFuente === 'mapa' && refugio.direccionMapa
-  ? refugio.direccionMapa
-  : 'Ubicación pendiente de marcar en el mapa';
-
+      const refugio = obtenerRefugio(mascota.refugioId);
+      const tieneCoordenadas = refugio && refugio.latitud !== null && refugio.latitud !== undefined && refugio.longitud !== null && refugio.longitud !== undefined && Number.isFinite(Number(refugio.latitud)) && Number.isFinite(Number(refugio.longitud));
+      return tieneCoordenadas && refugio.direccionFuente === 'mapa' && refugio.direccionMapa
+        ? refugio.direccionMapa
+        : 'Ubicación pendiente de marcar en el mapa';
     }
 
+    let mapaRefugiosAdoptante = null;
+    let capaMarcadoresAdoptante = null;
+    const CENTRO_MAPA_ADOPTANTE = [19.60, -99.05];
 
+    function inicializarMapaAdoptante() {
+      const elemento = document.getElementById('mapaRefugiosAdoptante');
+      if (!elemento || mapaRefugiosAdoptante) return;
+      if (typeof L === 'undefined') {
+        document.getElementById('mensajeMapaAdoptante').textContent = 'No se pudo cargar el mapa. Comprueba tu conexión a Internet.';
+        return;
+      }
+      mapaRefugiosAdoptante = L.map(elemento).setView(CENTRO_MAPA_ADOPTANTE, 11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(mapaRefugiosAdoptante);
+      capaMarcadoresAdoptante = L.layerGroup().addTo(mapaRefugiosAdoptante);
+      setTimeout(() => mapaRefugiosAdoptante.invalidateSize(), 150);
+    }
 
-let mapaRefugiosAdoptante = null;
-let capaMarcadoresAdoptante = null;
-const CENTRO_MAPA_ADOPTANTE = [19.60, -99.05];
+    function dibujarMapaAdoptante() {
+      const mensaje = document.getElementById('mensajeMapaAdoptante');
+      if (!mapaRefugiosAdoptante || !capaMarcadoresAdoptante) return;
+      capaMarcadoresAdoptante.clearLayers();
+      const ubicados = refugios.filter(r =>
+        String(r.latitud ?? '').trim() !== '' && String(r.longitud ?? '').trim() !== '' &&
+        Number.isFinite(Number(r.latitud)) && Number.isFinite(Number(r.longitud))
+      );
+      ubicados.forEach(refugio => {
+        const lat = Number(refugio.latitud);
+        const lng = Number(refugio.longitud);
+        const direccion = refugio.direccionFuente === 'mapa' && refugio.direccionMapa
+          ? refugio.direccionMapa
+          : 'Punto seleccionado en el mapa';
+        L.marker([lat, lng]).addTo(capaMarcadoresAdoptante).bindPopup(
+          `<strong>${escaparHTML(refugio.nombre)}</strong><br>${escaparHTML(direccion)}<br>${escaparHTML(refugio.telefono || '')}`
+        );
+      });
 
-function inicializarMapaAdoptante() {
-  const elemento = document.getElementById('mapaRefugiosAdoptante');
-  if (!elemento) return;
-  if (mapaRefugiosAdoptante) return;
-  if (typeof L === 'undefined') {
-    document.getElementById('mensajeMapaAdoptante').textContent = 'No se pudo cargar el mapa. Comprueba tu conexión a Internet.';
-    return;
-  }
-  mapaRefugiosAdoptante = L.map(elemento).setView(CENTRO_MAPA_ADOPTANTE, 11);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(mapaRefugiosAdoptante);
-  capaMarcadoresAdoptante = L.layerGroup().addTo(mapaRefugiosAdoptante);
-  setTimeout(() => mapaRefugiosAdoptante.invalidateSize(), 150);
-}
+      const pendientes = refugios.length - ubicados.length;
+      if (ubicados.length) {
+        const limites = L.featureGroup(capaMarcadoresAdoptante.getLayers()).getBounds();
+        mapaRefugiosAdoptante.fitBounds(limites.pad(0.18), { maxZoom: 14 });
+        mensaje.textContent = `${ubicados.length} refugio(s) ubicados en el mapa.${pendientes ? ` ${pendientes} aún deben seleccionar su punto real.` : ''}`;
+      } else {
+        mapaRefugiosAdoptante.setView(CENTRO_MAPA_ADOPTANTE, 11);
+        mensaje.textContent = refugios.length
+          ? 'Los refugios deben marcar su ubicación exacta desde su panel para aparecer aquí.'
+          : 'Todavía no hay refugios registrados.';
+      }
+    }
 
-function dibujarMapaAdoptante() {
-  const mensaje = document.getElementById('mensajeMapaAdoptante');
-  if (!mapaRefugiosAdoptante || !capaMarcadoresAdoptante) return;
-  capaMarcadoresAdoptante.clearLayers();
-  const ubicados = refugios.filter(r =>
-    String(r.latitud ?? '').trim() !== '' && String(r.longitud ?? '').trim() !== '' &&
-    Number.isFinite(Number(r.latitud)) && Number.isFinite(Number(r.longitud))
-  );
-  ubicados.forEach(refugio => {
-    const lat = Number(refugio.latitud);
-    const lng = Number(refugio.longitud);
-    const direccion = refugio.direccionFuente === 'mapa' && refugio.direccionMapa
-      ? refugio.direccionMapa
-      : 'Punto seleccionado en el mapa';
-    L.marker([lat, lng]).addTo(capaMarcadoresAdoptante).bindPopup(
-      `<strong>${escaparHTML(refugio.nombre)}</strong><br>${escaparHTML(direccion)}<br>${escaparHTML(refugio.telefono || '')}`
-    );
-  });
-
-  const pendientes = refugios.length - ubicados.length;
-  if (ubicados.length) {
-    const limites = L.featureGroup(capaMarcadoresAdoptante.getLayers()).getBounds();
-    mapaRefugiosAdoptante.fitBounds(limites.pad(0.18), { maxZoom: 14 });
-    mensaje.textContent = `${ubicados.length} refugio(s) ubicados en el mapa.${pendientes ? ` ${pendientes} aún deben seleccionar su punto real.` : ''}`;
-  } else {
-    mapaRefugiosAdoptante.setView(CENTRO_MAPA_ADOPTANTE, 11);
-    mensaje.textContent = refugios.length
-      ? 'Los refugios deben marcar su ubicación exacta desde su panel para aparecer aquí.'
-      : 'Todavía no hay refugios registrados.';
-  }
-}
-
-async function cargarDatos() {
-
+    async function cargarDatos() {
       contenedor.innerHTML = '<p>Cargando mascotas...</p>';
 
-
-
       try {
-
-const [respuestaMascotas, respuestaRefugios] = await Promise.all([
-
+        const [respuestaMascotas, respuestaRefugios] = await Promise.all([
           fetch(`${API}/mascotas`),
-
           fetch(`${API}/refugios`)
-
         ]);
 
-
-
         if (!respuestaMascotas.ok || !respuestaRefugios.ok) {
-
           throw new Error('No fue posible consultar los datos.');
-
         }
 
-
-
-const mascotas = await respuestaMascotas.json();
-
+        const mascotas = await respuestaMascotas.json();
         refugios = await respuestaRefugios.json();
-        // El mapa público no depende de que haya una sesión iniciada.
-        // Se inicializa apenas se reciben los refugios para que siga visible
-        // aunque falle la consulta opcional del perfil o de favoritos.
+
         inicializarMapaAdoptante();
         dibujarMapaAdoptante();
 
@@ -818,8 +580,18 @@ const mascotas = await respuestaMascotas.json();
             usuarioActual = datosSesion.usuario || null;
           }
         } catch (errorSesion) {
-          console.warn('No se pudo consultar la sesión; el catálogo y el mapa siguen disponibles:', errorSesion);
+          console.warn('No se pudo consultar la sesión:', errorSesion);
         }
+
+        document.querySelectorAll('[data-refugio-only]').forEach(el => {
+          el.hidden = !usuarioActual || usuarioActual.rol !== 'refugio';
+        });
+        document.querySelectorAll('[data-session-only]').forEach(el => {
+          el.hidden = !usuarioActual;
+        });
+        document.querySelectorAll('[data-guest-only]').forEach(el => {
+          el.hidden = !!usuarioActual;
+        });
 
         if (usuarioActual?.rol === 'adoptante') {
           try {
@@ -833,91 +605,101 @@ const mascotas = await respuestaMascotas.json();
           }
         }
 
-// Solo se muestran mascotas disponibles.
-
         todasLasMascotas = mascotas.filter(m =>
-
           m.id !== undefined &&
-
           m.id !== null &&
-
           (!m.estado || m.estado === 'Activo')
-
         );
 
-
-
         cargarFiltroUbicacion();
-
         aplicarFiltros();
-
-
-
       } catch (error) {
-
         console.error(error);
-
         contenedor.innerHTML = `
-
           <div style="grid-column:1/-1;text-align:center;padding:2rem;">
-
             <p style="color:#d63031;">
-
               No se pudieron cargar las mascotas o los refugios.
-
               Comprueba que el servidor esté funcionando.
-
             </p>
-
             <button class="btn btn-primary" onclick="cargarDatos()">
-
               Reintentar
-
             </button>
-
           </div>`;
-
       }
-
     }
 
-
-
     function cargarFiltroUbicacion() {
-
-const select = document.getElementById('filtroUbicacion');
-
-const ubicaciones = [...new Set(
-
+      const select = document.getElementById('filtroUbicacion');
+      const ubicaciones = [...new Set(
         todasLasMascotas
-
           .map(obtenerUbicacion)
-
           .filter(u => u !== 'Ubicación no especificada')
-
       )].sort((a, b) => a.localeCompare(b, 'es'));
-
-
 
       select.innerHTML = '<option value="todos">Todas las ubicaciones</option>';
 
-
-
       ubicaciones.forEach(ubicacion => {
-
-const opcion = document.createElement('option');
-
+        const opcion = document.createElement('option');
         opcion.value = ubicacion;
-
         opcion.textContent = ubicacion;
-
         select.appendChild(opcion);
-
       });
-
     }
 
+    let vistaActual = 'tarjetas';
+    let indiceCarrusel = 0;
+    let totalDiapositivas = 0;
 
+    function actualizarControlesCarrusel() {
+      const controles = document.getElementById('controlesCarrusel');
+      const contador = document.getElementById('contadorCarrusel');
+      const btnAnterior = document.getElementById('anteriorMascota');
+      const btnSiguiente = document.getElementById('siguienteMascota');
+      if (!controles || !contador || !btnAnterior || !btnSiguiente) return;
+
+      const activo = vistaActual === 'carrusel' && totalDiapositivas > 0;
+      controles.hidden = !activo;
+      if (!activo) return;
+
+      if (indiceCarrusel >= totalDiapositivas) indiceCarrusel = totalDiapositivas - 1;
+      if (indiceCarrusel < 0) indiceCarrusel = 0;
+
+      contador.textContent = `${indiceCarrusel + 1} de ${totalDiapositivas}`;
+      btnAnterior.disabled = indiceCarrusel === 0;
+      btnSiguiente.disabled = indiceCarrusel >= totalDiapositivas - 1;
+    }
+
+    function irADiapositiva(indice) {
+      if (totalDiapositivas <= 0) return;
+      indiceCarrusel = Math.max(0, Math.min(indice, totalDiapositivas - 1));
+      const slide = contenedor.querySelectorAll('.slide-mascota')[indiceCarrusel];
+      if (slide) {
+        slide.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+      }
+      actualizarControlesCarrusel();
+    }
+
+    function cambiarVistaCatalogo(nuevaVista) {
+      vistaActual = nuevaVista === 'carrusel' ? 'carrusel' : 'tarjetas';
+      const btnTarjetas = document.getElementById('vistaTarjetas');
+      const btnCarrusel = document.getElementById('vistaCarrusel');
+      const esCarrusel = vistaActual === 'carrusel';
+
+      contenedor.classList.toggle('modo-carrusel', esCarrusel);
+      if (btnTarjetas) {
+        btnTarjetas.className = esCarrusel ? 'btn btn-secondary' : 'btn btn-primary';
+        btnTarjetas.setAttribute('aria-pressed', String(!esCarrusel));
+      }
+      if (btnCarrusel) {
+        btnCarrusel.className = esCarrusel ? 'btn btn-primary' : 'btn btn-secondary';
+        btnCarrusel.setAttribute('aria-pressed', String(esCarrusel));
+      }
+      indiceCarrusel = 0;
+      actualizarControlesCarrusel();
+      if (esCarrusel && totalDiapositivas > 0) {
+        requestAnimationFrame(() => irADiapositiva(0));
+      }
+    }
 
     function renderizarTarjetas(lista) {
       const contadorResultados = document.getElementById('contadorResultados');
@@ -926,542 +708,275 @@ const opcion = document.createElement('option');
       }
 
       if (lista.length === 0) {
-
         contenedor.innerHTML = `
-
           <div style="grid-column:1/-1;text-align:center;padding:3rem 1rem;">
-
             <h2>🐾</h2>
-
             <p style="font-size:1.2rem;color:#636e72;">
-
               No hay mascotas disponibles con estos filtros.
-
             </p>
-
           </div>`;
-      actualizarControlesCarrusel();
-      return;
-
+        totalDiapositivas = 0;
+        indiceCarrusel = 0;
+        actualizarControlesCarrusel();
+        return;
       }
 
+      contenedor.innerHTML = lista.map((m, indice) => {
+        const refugio = obtenerRefugio(m.refugioId);
+        const fotos = [...new Set([m.fotografia || m.imagen || m.foto, ...(Array.isArray(m.fotografias) ? m.fotografias : [])].filter(Boolean))].slice(0, 6);
+        const esFav = favoritosUsuario.has(String(m.id));
+        return `
+          <div class="slide-mascota" role="group" aria-roledescription="diapositiva" aria-label="Mascota ${indice + 1} de ${lista.length}">
+            <div class="card">
+              ${fotos.length
+                ? `<div class="galeria-mascota" data-galeria="${escaparHTML(m.id)}">
+                     <img class="foto-principal" src="${escaparHTML(fotos[0])}" alt="Fotografía de ${escaparHTML(m.nombre)}" loading="lazy">
+                     ${fotos.length > 1
+                       ? `<div class="miniaturas-fotos">${fotos.map((foto, i) => `<button type="button" class="${i === 0 ? 'activa' : ''}" data-foto="${escaparHTML(foto)}" aria-label="Ver fotografía ${i + 1}"><img src="${escaparHTML(foto)}" alt="Miniatura ${i + 1}" loading="lazy"></button>`).join('')}</div>`
+                       : ''}
+                   </div>`
+                : `<div class="sin-fotografia">${m.especie === 'Gato' ? '🐈' : '🐕'}</div>`}
 
+              <h3>${escaparHTML(m.nombre)}</h3>
+              <p><strong>Especie:</strong> ${escaparHTML(m.especie)}</p>
+              <p><strong>Tamaño:</strong> ${escaparHTML(m.tamano || 'No especificado')}</p>
+              <p><strong>Edad:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
+              <p class="ubicacion-mascota">📍 ${escaparHTML(obtenerUbicacion(m))}</p>
 
-      contenedor.innerHTML = lista.map((m, indice) => `
+              <details class="ficha-completa">
+                <summary>Ver ficha completa</summary>
+                <div class="ficha-contenido">
+                  <p><strong>Sexo:</strong> ${escaparHTML(m.sexo || 'No especificado')}</p>
+                  <p><strong>Color:</strong> ${escaparHTML(m.color || 'No especificado')}</p>
+                  <p><strong>Pelaje:</strong> ${escaparHTML(m.pelaje || 'No especificado')}</p>
+                  <p><strong>Salud:</strong> ${escaparHTML(m.estadoSalud || 'No especificado')}</p>
+                  <p><strong>Vacunación:</strong> ${escaparHTML(m.vacunacion || 'No especificado')}</p>
+                  <p><strong>Desparasitación:</strong> ${escaparHTML(m.desparasitacion || 'No especificado')}</p>
+                  <p><strong>Esterilización:</strong> ${escaparHTML(m.esterilizado || 'No especificado')}</p>
+                  <p><strong>Personalidad:</strong> ${escaparHTML(m.personalidad || 'Sin información adicional')}</p>
+                  <p><strong>Requisitos:</strong> ${escaparHTML(m.requisitosAdopcion || 'Consultar con el refugio')}</p>
+                  <p><strong>Refugio:</strong> ${escaparHTML(refugio?.nombre || 'Refugio aliado')}</p>
+                  ${contactosRefugioHTML(refugio)}
+                  ${bloqueApoyoMascotaHTML(m, refugio)}
+                </div>
+              </details>
 
-        <div class="slide-mascota" role="group" aria-roledescription="diapositiva" aria-label="Mascota ${indice + 1} de ${lista.length}">
-        <div class="card">
+              <p style="margin-top:.8rem;color:#636e72;font-size:.92rem;">${escaparHTML(m.descripcion || '')}</p>
 
-          ${(() => { const fotos = [...new Set([m.fotografia || m.imagen || m.foto, ...(Array.isArray(m.fotografias) ? m.fotografias : [])].filter(Boolean))].slice(0,6); return fotos.length ? `<div class="galeria-mascota" data-galeria="${escaparHTML(m.id)}"><img class="foto-principal" src="${escaparHTML(fotos[0])}" alt="Fotografía de ${escaparHTML(m.nombre)}" loading="lazy">${fotos.length > 1 ? `<div class="miniaturas-fotos">${fotos.map((foto,i)=>`<button type="button" class="${i===0?'activa':''}" data-foto="${escaparHTML(foto)}" aria-label="Ver fotografía ${i+1}"><img src="${escaparHTML(foto)}" alt="Miniatura ${i+1}" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : `<div class="sin-fotografia">${m.especie === 'Gato' ? '🐈' : '🐕'}</div>`; })()}
-
-          <h3>${escaparHTML(m.nombre)}</h3>
-
-          <p><strong>Especie:</strong> ${escaparHTML(m.especie)}</p>
-
-          <p><strong>Tamaño:</strong> ${escaparHTML(m.tamano || 'No especificado')}</p>
-
-          <p><strong>Edad:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
-
-
-
-          <p class="ubicacion-mascota">
-            📍 ${escaparHTML(obtenerUbicacion(m))}
-          </p>
-          ${(() => { const r = obtenerRefugio(m.refugioId); return r && String(r.latitud ?? '').trim() !== '' && String(r.longitud ?? '').trim() !== '' && Number.isFinite(Number(r.latitud)) && Number.isFinite(Number(r.longitud)) ? `<p><a href="https://www.openstreetmap.org/?mlat=${Number(r.latitud)}&mlon=${Number(r.longitud)}#map=17/${Number(r.latitud)}/${Number(r.longitud)}" target="_blank" rel="noopener">Ver refugio en el mapa</a></p>` : ''; })()}
-          ${contactosRefugioHTML(obtenerRefugio(m.refugioId))}
-          ${bloqueApoyoMascotaHTML(m, obtenerRefugio(m.refugioId))}
-
-          <p style="margin-top:.8rem;font-size:.9rem;color:#636e72;">
-            ${escaparHTML(m.descripcion || 'Sin descripción')}
-          </p>
-
-          <details class="ficha-completa">
-            <summary>Ver ficha completa</summary>
-            <div class="ficha-contenido">
-              <p><strong>Sexo:</strong> ${escaparHTML(m.sexo || 'No especificado')}</p>
-              <p><strong>Edad aproximada:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
-              <p><strong>Color:</strong> ${escaparHTML(m.color || 'No especificado')}</p>
-              <p><strong>Pelaje:</strong> ${escaparHTML(m.pelaje || 'No especificado')}</p>
-              <p><strong>Salud:</strong> ${escaparHTML(m.estadoSalud || 'No especificado')}</p>
-              <p><strong>Vacunación:</strong> ${escaparHTML(m.vacunacion || 'No especificado')}</p>
-              <p><strong>Desparasitación:</strong> ${escaparHTML(m.desparasitacion || 'No especificado')}</p>
-              <p><strong>Esterilización:</strong> ${escaparHTML(m.esterilizado || 'No especificado')}</p>
-              <p><strong>Personalidad:</strong> ${escaparHTML(m.personalidad || 'Sin información adicional')}</p>
-              <p><strong>Requisitos para adoptar:</strong> ${escaparHTML(m.requisitosAdopcion || 'Consultar con el refugio')}</p>
+              <div class="acciones-tarjeta">
+                <button class="btn btn-primary" onclick="abrirModalAdopcion('${escaparHTML(m.id)}')">Solicitar adopción</button>
+                <button type="button" class="btn btn-favorito ${esFav ? 'guardada' : ''}" onclick="alternarFavorito('${escaparHTML(m.id)}', this)">${esFav ? '♥ Guardada' : '♡ Favorito'}</button>
+              </div>
             </div>
-          </details>
+          </div>`;
+      }).join('');
 
-
-
-          <div class="acciones-tarjeta">
-            <button class="btn btn-favorito ${favoritosUsuario.has(String(m.id)) ? 'guardada' : ''}" data-favorito-id="${escaparHTML(m.id)}" type="button">${favoritosUsuario.has(String(m.id)) ? '♥ Guardada' : '♡ Favorito'}</button>
-            <button class="btn btn-primary btn-adoptar" data-id="${escaparHTML(m.id)}" type="button">Adoptar</button>
-          </div>
-
-        </div>
-        </div>
-
-      `).join('');
-      contenedor.scrollLeft = 0;
+      totalDiapositivas = lista.length;
+      indiceCarrusel = 0;
       actualizarControlesCarrusel();
-
+      if (vistaActual === 'carrusel') {
+        requestAnimationFrame(() => irADiapositiva(0));
+      }
     }
 
-
-
-    function normalizarTextoFiltro(valor) {
-      return String(valor ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('es')
-        .trim();
-    }
-
-    function obtenerEdadEnMeses(mascota) {
-      if (mascota.edadMesesTotal !== undefined && mascota.edadMesesTotal !== null && mascota.edadMesesTotal !== '') {
-        const total = Number(mascota.edadMesesTotal);
-        if (Number.isFinite(total) && total >= 0) return total;
+    function obtenerEdadMeses(m) {
+      if (m.edadMesesTotal !== undefined && m.edadMesesTotal !== null && Number.isFinite(Number(m.edadMesesTotal))) {
+        return Number(m.edadMesesTotal);
       }
-
-      const anios = Number(mascota.edadAnios);
-      const meses = Number(mascota.edadMeses);
-      if (mascota.edadAnios !== undefined && mascota.edadAnios !== null &&
-          mascota.edadMeses !== undefined && mascota.edadMeses !== null &&
-          Number.isFinite(anios) && Number.isFinite(meses) && anios >= 0 && meses >= 0 && meses <= 11) {
-        return anios * 12 + meses;
-      }
-
-      const detalle = String(mascota.edadDetalle || '');
-      const coincidenciaAnios = detalle.match(/(\d+)\s*año/i);
-      const coincidenciaMeses = detalle.match(/(\d+)\s*mes/i);
-      if (coincidenciaAnios || coincidenciaMeses) {
-        return (coincidenciaAnios ? Number(coincidenciaAnios[1]) * 12 : 0) +
-          (coincidenciaMeses ? Number(coincidenciaMeses[1]) : 0);
+      const anios = Number(m.edadAnios);
+      const meses = Number(m.edadMeses);
+      if (Number.isFinite(anios) || Number.isFinite(meses)) {
+        return (Number.isFinite(anios) ? anios : 0) * 12 + (Number.isFinite(meses) ? meses : 0);
       }
       return null;
     }
 
-    function coincideOpcionMascota(valorMascota, valorFiltro) {
-      if (valorFiltro === 'todos') return true;
-      const valor = normalizarTextoFiltro(valorMascota || 'No especificado');
-      return valor === normalizarTextoFiltro(valorFiltro);
-    }
-
-    function coincideRangoEdad(mascota, rango) {
+    function coincideRangoEdad(meses, rango) {
       if (rango === 'todos') return true;
-      const edadMeses = obtenerEdadEnMeses(mascota);
-      if (rango === 'sin-dato') return edadMeses === null;
-      if (edadMeses === null) return false;
-      if (rango === '0-5') return edadMeses >= 0 && edadMeses <= 5;
-      if (rango === '6-11') return edadMeses >= 6 && edadMeses <= 11;
-      if (rango === '12-35') return edadMeses >= 12 && edadMeses <= 35;
-      if (rango === '36-83') return edadMeses >= 36 && edadMeses <= 83;
-      if (rango === '84+') return edadMeses >= 84;
+      if (rango === 'sin-dato') return meses === null;
+      if (meses === null) return false;
+      if (rango === '0-5') return meses >= 0 && meses <= 5;
+      if (rango === '6-11') return meses >= 6 && meses <= 11;
+      if (rango === '12-35') return meses >= 12 && meses <= 35;
+      if (rango === '36-83') return meses >= 36 && meses <= 83;
+      if (rango === '84+') return meses >= 84;
       return true;
     }
 
     function aplicarFiltros() {
-      const filtros = {
-        ubicacion: document.getElementById('filtroUbicacion').value,
-        especie: document.getElementById('filtroEspecie').value,
-        tamano: document.getElementById('filtroTamano').value,
-        edad: document.getElementById('filtroEdad').value,
-        edadRango: document.getElementById('filtroEdadRango').value,
-        sexo: document.getElementById('filtroSexo').value,
-        color: normalizarTextoFiltro(document.getElementById('filtroColor').value),
-        pelaje: document.getElementById('filtroPelaje').value,
-        vacunacion: document.getElementById('filtroVacunacion').value,
-        desparasitacion: document.getElementById('filtroDesparasitacion').value,
-        esterilizado: document.getElementById('filtroEsterilizado').value,
-        estadoSalud: document.getElementById('filtroEstadoSalud').value,
-        personalidad: normalizarTextoFiltro(document.getElementById('filtroPersonalidad').value)
-      };
+      const ubicacion = document.getElementById('filtroUbicacion').value;
+      const especie = document.getElementById('filtroEspecie').value;
+      const tamano = document.getElementById('filtroTamano').value;
+      const edad = document.getElementById('filtroEdad').value;
+      const edadRango = document.getElementById('filtroEdadRango').value;
+      const sexo = document.getElementById('filtroSexo').value;
+      const color = document.getElementById('filtroColor').value.trim().toLowerCase();
+      const pelaje = document.getElementById('filtroPelaje').value;
+      const vacunacion = document.getElementById('filtroVacunacion').value;
+      const desparasitacion = document.getElementById('filtroDesparasitacion').value;
+      const esterilizado = document.getElementById('filtroEsterilizado').value;
+      const estadoSalud = document.getElementById('filtroEstadoSalud').value;
+      const personalidad = document.getElementById('filtroPersonalidad').value.trim().toLowerCase();
 
-      const resultado = todasLasMascotas.filter(m => {
-        const coincideUbicacion = filtros.ubicacion === 'todos' || obtenerUbicacion(m) === filtros.ubicacion;
-        const coincideEspecie = filtros.especie === 'todos' || m.especie === filtros.especie;
-        const coincideTamano = filtros.tamano === 'todos' || m.tamano === filtros.tamano;
-        const coincideEdad = filtros.edad === 'todos' || m.edad === filtros.edad;
-        const coincideEdadRango = coincideRangoEdad(m, filtros.edadRango);
-        const coincideSexo = coincideOpcionMascota(m.sexo, filtros.sexo);
-        const coincideColor = !filtros.color || normalizarTextoFiltro(m.color).includes(filtros.color);
-        const coincidePelaje = coincideOpcionMascota(m.pelaje, filtros.pelaje);
-        const coincideVacunacion = coincideOpcionMascota(m.vacunacion, filtros.vacunacion);
-        const coincideDesparasitacion = coincideOpcionMascota(m.desparasitacion, filtros.desparasitacion);
-        const coincideEsterilizado = coincideOpcionMascota(m.esterilizado, filtros.esterilizado);
-        const coincideSalud = coincideOpcionMascota(m.estadoSalud, filtros.estadoSalud);
-        const coincidePersonalidad = !filtros.personalidad || normalizarTextoFiltro(m.personalidad).includes(filtros.personalidad);
-
-        return coincideUbicacion && coincideEspecie && coincideTamano && coincideEdad &&
-          coincideEdadRango && coincideSexo && coincideColor && coincidePelaje &&
-          coincideVacunacion && coincideDesparasitacion && coincideEsterilizado &&
-          coincideSalud && coincidePersonalidad;
+      const filtradas = todasLasMascotas.filter(m => {
+        if (ubicacion !== 'todos' && obtenerUbicacion(m) !== ubicacion) return false;
+        if (especie !== 'todos' && m.especie !== especie) return false;
+        if (tamano !== 'todos' && m.tamano !== tamano) return false;
+        if (edad !== 'todos' && m.edad !== edad) return false;
+        if (!coincideRangoEdad(obtenerEdadMeses(m), edadRango)) return false;
+        if (sexo !== 'todos' && (m.sexo || 'No especificado') !== sexo) return false;
+        if (color && !String(m.color || '').toLowerCase().includes(color)) return false;
+        if (pelaje !== 'todos' && (m.pelaje || 'No especificado') !== pelaje) return false;
+        if (vacunacion !== 'todos' && (m.vacunacion || 'No especificado') !== vacunacion) return false;
+        if (desparasitacion !== 'todos' && (m.desparasitacion || 'No especificado') !== desparasitacion) return false;
+        if (esterilizado !== 'todos' && (m.esterilizado || 'No especificado') !== esterilizado) return false;
+        if (estadoSalud !== 'todos' && (m.estadoSalud || 'No especificado') !== estadoSalud) return false;
+        if (personalidad && !String(m.personalidad || '').toLowerCase().includes(personalidad)) return false;
+        return true;
       });
 
-      renderizarTarjetas(resultado);
+      renderizarTarjetas(filtradas);
     }
 
-    const idsFiltros = [
-      'filtroUbicacion', 'filtroEspecie', 'filtroTamano', 'filtroEdad',
-      'filtroEdadRango', 'filtroSexo', 'filtroPelaje', 'filtroVacunacion',
-      'filtroDesparasitacion', 'filtroEsterilizado', 'filtroEstadoSalud'
-    ];
+    function abrirModalAdopcion(id) {
+      mascotaSeleccionada = todasLasMascotas.find(m => String(m.id) === String(id));
+      if (!mascotaSeleccionada) return;
+      const refugio = obtenerRefugio(mascotaSeleccionada.refugioId);
+      document.getElementById('mascotaSeleccionada').textContent =
+        `Mascota: ${mascotaSeleccionada.nombre} (${mascotaSeleccionada.especie}) — ${obtenerUbicacion(mascotaSeleccionada)}`;
+      document.getElementById('apoyoDuranteAdopcion').innerHTML = bloqueApoyoMascotaHTML(mascotaSeleccionada, refugio);
+      document.getElementById('mensajeAdopcion').textContent = '';
+      modal.classList.add('visible');
+      modal.setAttribute('aria-hidden', 'false');
+    }
 
-    idsFiltros.forEach(id => {
-      document.getElementById(id).addEventListener('change', aplicarFiltros);
+    function cerrarModalAdopcion() {
+      modal.classList.remove('visible');
+      modal.setAttribute('aria-hidden', 'true');
+      mascotaSeleccionada = null;
+    }
+
+    async function alternarFavorito(idMascota, boton) {
+      if (!usuarioActual) {
+        location.href = 'acceso.html';
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/favoritos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mascotaId: idMascota })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        favoritosUsuario = new Set((data.ids || []).map(String));
+        const guardada = favoritosUsuario.has(String(idMascota));
+        boton.classList.toggle('guardada', guardada);
+        boton.textContent = guardada ? '♥ Guardada' : '♡ Favorito';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    formulario.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!mascotaSeleccionada) return;
+      const msg = document.getElementById('mensajeAdopcion');
+      const btn = document.getElementById('btnEnviarSolicitud');
+      btn.disabled = true;
+      msg.textContent = 'Enviando solicitud...';
+
+      try {
+        const res = await fetch(`${API}/solicitudes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mascotaId: mascotaSeleccionada.id,
+            mascotaNombre: mascotaSeleccionada.nombre,
+            nombre: document.getElementById('nombreAdoptante').value.trim(),
+            telefono: document.getElementById('telefonoAdoptante').value.trim(),
+            razon: document.getElementById('razonAdopcion').value.trim()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'No se pudo enviar la solicitud.');
+        msg.style.color = '#155724';
+        msg.textContent = '✅ Solicitud enviada correctamente.';
+        formulario.reset();
+      } catch (err) {
+        msg.style.color = '#d63031';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
-    ['filtroColor', 'filtroPersonalidad'].forEach(id => {
-      document.getElementById(id).addEventListener('input', aplicarFiltros);
+
+    document.getElementById('cerrarModal').addEventListener('click', cerrarModalAdopcion);
+    modal.addEventListener('click', e => { if (e.target === modal) cerrarModalAdopcion(); });
+
+    // Visor de foto ampliada
+    const visorFoto = document.getElementById('visorFoto');
+    contenedor.addEventListener('click', e => {
+      const miniBtn = e.target.closest('.miniaturas-fotos button');
+      if (miniBtn) {
+        const galeria = miniBtn.closest('.galeria-mascota');
+        const principal = galeria.querySelector('.foto-principal');
+        principal.src = miniBtn.dataset.foto;
+        galeria.querySelectorAll('.miniaturas-fotos button').forEach(b => b.classList.remove('activa'));
+        miniBtn.classList.add('activa');
+        return;
+      }
+      const foto = e.target.closest('.foto-principal');
+      if (foto) {
+        const galeria = foto.closest('.galeria-mascota');
+        const m = todasLasMascotas.find(x => String(x.id) === String(galeria?.dataset.galeria));
+        document.getElementById('visorFotoImagen').src = foto.src;
+        document.getElementById('visorFotoTitulo').textContent = m?.nombre || 'Mascota';
+        document.getElementById('visorFotoDescripcion').textContent = m?.descripcion || '';
+        document.getElementById('visorFotoDetalles').textContent = m ? `${m.especie} · ${m.tamano || ''} · ${m.edadDetalle || m.edad || ''}` : '';
+        visorFoto.classList.add('visible');
+        visorFoto.setAttribute('aria-hidden', 'false');
+      }
     });
+
+    document.getElementById('cerrarVisorFoto').addEventListener('click', () => {
+      visorFoto.classList.remove('visible');
+      visorFoto.setAttribute('aria-hidden', 'true');
+    });
+    visorFoto.addEventListener('click', e => {
+      if (e.target === visorFoto) {
+        visorFoto.classList.remove('visible');
+        visorFoto.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    ['filtroUbicacion', 'filtroEspecie', 'filtroTamano', 'filtroEdad', 'filtroEdadRango', 'filtroSexo', 'filtroColor', 'filtroPelaje', 'filtroVacunacion', 'filtroDesparasitacion', 'filtroEsterilizado', 'filtroEstadoSalud', 'filtroPersonalidad']
+      .forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', aplicarFiltros);
+      });
 
     document.getElementById('btnLimpiar').addEventListener('click', () => {
-      idsFiltros.forEach(id => {
-        document.getElementById(id).value = 'todos';
-      });
-      document.getElementById('filtroColor').value = '';
-      document.getElementById('filtroPersonalidad').value = '';
+      ['filtroUbicacion', 'filtroEspecie', 'filtroTamano', 'filtroEdad', 'filtroEdadRango', 'filtroSexo', 'filtroPelaje', 'filtroVacunacion', 'filtroDesparasitacion', 'filtroEsterilizado', 'filtroEstadoSalud']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = 'todos'; });
+      ['filtroColor', 'filtroPersonalidad'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       aplicarFiltros();
     });
 
-    let vistaActualCatalogo = 'tarjetas';
-
-    function actualizarControlesCarrusel() {
-      const slides = contenedor.querySelectorAll('.slide-mascota');
-      const controles = document.getElementById('controlesCarrusel');
-      const contador = document.getElementById('contadorCarrusel');
-      const anterior = document.getElementById('anteriorMascota');
-      const siguiente = document.getElementById('siguienteMascota');
-      const mostrar = vistaActualCatalogo === 'carrusel' && slides.length > 0;
-      controles.hidden = !mostrar;
-      if (!mostrar) return;
-
-      const ancho = contenedor.clientWidth || 1;
-      const indice = Math.min(slides.length - 1, Math.max(0, Math.round(contenedor.scrollLeft / ancho)));
-      contador.textContent = `${indice + 1} de ${slides.length}`;
-      anterior.disabled = indice === 0;
-      siguiente.disabled = indice >= slides.length - 1;
-    }
-
-    function cambiarVistaCatalogo(vista) {
-      vistaActualCatalogo = vista === 'carrusel' ? 'carrusel' : 'tarjetas';
-      const esCarrusel = vistaActualCatalogo === 'carrusel';
-      contenedor.classList.toggle('modo-carrusel', esCarrusel);
-      contenedor.scrollLeft = 0;
-      document.getElementById('vistaTarjetas').className = esCarrusel ? 'btn btn-secondary' : 'btn btn-primary';
-      document.getElementById('vistaTarjetas').setAttribute('aria-pressed', String(!esCarrusel));
-      document.getElementById('vistaCarrusel').className = esCarrusel ? 'btn btn-primary' : 'btn btn-secondary';
-      document.getElementById('vistaCarrusel').setAttribute('aria-pressed', String(esCarrusel));
-      actualizarControlesCarrusel();
-    }
-
     document.getElementById('vistaTarjetas').addEventListener('click', () => cambiarVistaCatalogo('tarjetas'));
     document.getElementById('vistaCarrusel').addEventListener('click', () => cambiarVistaCatalogo('carrusel'));
-    document.getElementById('anteriorMascota').addEventListener('click', () => {
-      contenedor.scrollBy({ left: -contenedor.clientWidth, behavior: 'smooth' });
-    });
-    document.getElementById('siguienteMascota').addEventListener('click', () => {
-      contenedor.scrollBy({ left: contenedor.clientWidth, behavior: 'smooth' });
-    });
-    contenedor.addEventListener('scroll', actualizarControlesCarrusel, { passive: true });
-    window.addEventListener('resize', actualizarControlesCarrusel);
+    document.getElementById('anteriorMascota').addEventListener('click', () => irADiapositiva(indiceCarrusel - 1));
+    document.getElementById('siguienteMascota').addEventListener('click', () => irADiapositiva(indiceCarrusel + 1));
 
-
-    contenedor.addEventListener('click', async event => {
-
-const boton = event.target.closest('.btn-adoptar');
-
-      if (!boton) return;
-
-      try {
-        if (!usuarioActual) {
-          const respuestaSesion = await fetch('/api/auth/me');
-          const datosSesion = await respuestaSesion.json();
-          usuarioActual = datosSesion.usuario;
-        }
-        if (!usuarioActual) {
-          window.location.href = 'acceso.html?rol=adoptante';
-          return;
-        }
-        if (usuarioActual.rol !== 'adoptante') {
-          alert('Para enviar una solicitud debes entrar con una cuenta de adoptante.');
-          return;
-        }
-      } catch (error) {
-        alert('No se pudo verificar tu sesión. Intenta nuevamente.');
-        return;
-      }
-
-      mascotaSeleccionada = todasLasMascotas.find(
-
-        m => String(m.id) === String(boton.dataset.id)
-
-      );
-
-
-
-      if (!mascotaSeleccionada) return;
-
-
-
-      document.getElementById('mascotaSeleccionada').textContent =
-
-        `Estás solicitando adoptar a ${mascotaSeleccionada.nombre}.`;
-
-
-
-      document.getElementById('mensajeAdopcion').textContent = '';
-      document.getElementById('apoyoDuranteAdopcion').innerHTML = bloqueApoyoMascotaHTML(
-        mascotaSeleccionada,
-        obtenerRefugio(mascotaSeleccionada.refugioId)
-      );
-
-      formulario.reset();
-
-
-
-      modal.classList.add('visible');
-
-      modal.setAttribute('aria-hidden', 'false');
-
-    });
-
-
-
-    function cerrarModal() {
-
-      modal.classList.remove('visible');
-
-      modal.setAttribute('aria-hidden', 'true');
-
-      formulario.reset();
-
-      mascotaSeleccionada = null;
-
+    const btnSalir = document.getElementById('btnCerrarSesionMascotas');
+    if (btnSalir) {
+      btnSalir.addEventListener('click', async () => {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        location.href = 'acceso.html';
+      });
     }
-
-
-
-    document.getElementById('cerrarModal')
-
-      .addEventListener('click', cerrarModal);
-
-
-
-    modal.addEventListener('click', event => {
-
-      if (event.target === modal) cerrarModal();
-
-    });
-
-
-
-    formulario.addEventListener('submit', async event => {
-
-      event.preventDefault();
-
-      if (!mascotaSeleccionada) return;
-
-
-
-const nombre = document.getElementById('nombreAdoptante').value.trim();
-
-const telefono = document.getElementById('telefonoAdoptante').value.trim();
-
-const razon = document.getElementById('razonAdopcion').value.trim();
-
-
-
-const mensaje = document.getElementById('mensajeAdopcion');
-
-const boton = document.getElementById('btnEnviarSolicitud');
-
-
-
-      if (!nombre || !telefono || !razon) {
-
-        mensaje.style.color = '#d63031';
-
-        mensaje.textContent = 'Completa todos los campos.';
-
-return;
-
-      }
-
-
-
-      boton.disabled = true;
-
-      boton.textContent = 'Enviando...';
-
-      mensaje.textContent = '';
-
-
-
-      try {
-
-const respuesta = await fetch(`${API}/solicitudes`, {
-
-          method: 'POST',
-
-          headers: { 'Content-Type': 'application/json' },
-
-          body: JSON.stringify({
-
-            mascotaId: mascotaSeleccionada.id,
-
-            mascotaNombre: mascotaSeleccionada.nombre,
-
-            nombre,
-
-            telefono,
-
-            razon
-
-          })
-
-        });
-
-
-
-const resultado = await respuesta.json().catch(() => ({}));
-
-
-
-        if (!respuesta.ok) {
-
-          throw new Error(resultado.error || 'No se pudo guardar la solicitud.');
-
-        }
-
-
-
-        mensaje.style.color = 'green';
-
-        mensaje.textContent = '¡Solicitud enviada correctamente!';
-
-
-
-// Se retira de la vista actual. El servidor debe cambiar su estado
-
-// a Pendiente; no se elimina del archivo JSON.
-
-const idEnviado = mascotaSeleccionada.id;
-
-        todasLasMascotas = todasLasMascotas.filter(
-
-          m => String(m.id) !== String(idEnviado)
-
-        );
-
-
-
-        cargarFiltroUbicacion();
-
-        aplicarFiltros();
-
-
-
-        setTimeout(cerrarModal, 1200);
-
-
-
-      } catch (error) {
-
-        console.error(error);
-
-        mensaje.style.color = '#d63031';
-
-        mensaje.textContent = error.message || 'Ocurrió un error de conexión.';
-
-      } finally {
-
-        boton.disabled = false;
-
-        boton.textContent = 'Enviar solicitud';
-
-      }
-
-    });
-
-
-
-
-    contenedor.addEventListener('click', async event => {
-      const miniatura = event.target.closest('[data-foto]');
-      if (miniatura) {
-        const galeria = miniatura.closest('.galeria-mascota');
-        const principal = galeria?.querySelector('.foto-principal');
-        if (principal) principal.src = miniatura.dataset.foto;
-        galeria?.querySelectorAll('[data-foto]').forEach(b => b.classList.toggle('activa', b === miniatura));
-        return;
-      }
-      const fotoPrincipal = event.target.closest('.foto-principal');
-      if (fotoPrincipal) {
-        const galeria = fotoPrincipal.closest('.galeria-mascota');
-        const mascota = todasLasMascotas.find(m => String(m.id) === String(galeria?.dataset.galeria));
-        if (mascota) abrirVisorFoto(fotoPrincipal.src, mascota);
-        return;
-      }
-      const botonFavorito = event.target.closest('[data-favorito-id]');
-      if (!botonFavorito) return;
-      if (!usuarioActual) { location.href = 'acceso.html?rol=adoptante'; return; }
-      if (usuarioActual.rol !== 'adoptante') { alert('Los favoritos están disponibles para cuentas de adoptante.'); return; }
-      const id = botonFavorito.dataset.favoritoId;
-      const yaGuardada = favoritosUsuario.has(String(id));
-      try {
-        const resp = await fetch('/api/auth/favoritos/' + encodeURIComponent(id), { method: yaGuardada ? 'DELETE' : 'POST' });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error || 'No se pudo actualizar favoritos.');
-        if (yaGuardada) favoritosUsuario.delete(String(id)); else favoritosUsuario.add(String(id));
-        aplicarFiltros();
-      } catch (error) { alert(error.message); }
-    });
-
-    const visorFoto = document.getElementById('visorFoto');
-    function abrirVisorFoto(url, mascota) {
-      document.getElementById('visorFotoImagen').src = url;
-      document.getElementById('visorFotoImagen').alt = `Fotografía ampliada de ${mascota.nombre}`;
-      document.getElementById('visorFotoTitulo').textContent = mascota.nombre || 'Mascota';
-      document.getElementById('visorFotoDescripcion').textContent = mascota.descripcion || 'Sin descripción disponible.';
-      const detalles = [mascota.especie, mascota.tamano, mascota.edadDetalle || mascota.edad, mascota.color, mascota.pelaje, mascota.estadoSalud]
-        .filter(Boolean).join(' · ');
-      document.getElementById('visorFotoDetalles').textContent = detalles;
-      visorFoto.classList.add('visible');
-      visorFoto.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('cerrarVisorFoto').focus();
-    }
-    function cerrarVisorFoto() {
-      visorFoto.classList.remove('visible');
-      visorFoto.setAttribute('aria-hidden', 'true');
-      document.getElementById('visorFotoImagen').src = '';
-      document.body.style.overflow = '';
-    }
-    document.getElementById('cerrarVisorFoto').addEventListener('click', cerrarVisorFoto);
-    visorFoto.addEventListener('click', event => { if (event.target === visorFoto) cerrarVisorFoto(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && visorFoto.classList.contains('visible')) cerrarVisorFoto(); });
 
     cargarDatos();
-
   </script>
-
-
-<script>
-(async function controlarMenuPorRol() {
-  try {
-    const respuesta = await fetch('/api/auth/me');
-    const datos = await respuesta.json();
-    const usuario = datos.usuario;
-    document.querySelectorAll('[data-refugio-only]').forEach(el => { el.hidden = !usuario || usuario.rol !== 'refugio'; });
-    document.querySelectorAll('[data-session-only]').forEach(el => { el.hidden = !usuario; });
-    document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = !!usuario; });
-    const panel = document.getElementById('linkPanelMascotas');
-    if (panel && usuario) panel.href = usuario.rol === 'refugio' ? 'panel-refugio.html' : 'panel-adoptante.html';
-    const salir = document.getElementById('btnCerrarSesionMascotas');
-    if (salir) salir.addEventListener('click', async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = 'acceso.html'; });
-  } catch (error) { console.error('No se pudo cargar el menú de usuario:', error); }
-})();
-</script>
 </body>
-
 </html>

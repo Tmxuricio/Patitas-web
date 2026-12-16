@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donaciones - Patitas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb300' d='M45 10c-2.8 0-5.4 1.3-7.1 3.4-1.5 1.8-2.3 4.1-2.5 6.4-2.8 2.4-5.2 5.4-6.9 8.7-1.6 3.1-2.5 6.6-2.7 10.1-2.2-1.8-4.1-4.1-5.2-6.8-.7-1.8-3.3-1.6-3.7.3-1.2 5.4.1 11.3 3.7 15.6 2.5 3 6.2 4.8 10.1 4.8h14.8c2.2 0 3.7-2.2 2.9-4.2-.7-1.7-2.3-2.8-4.1-2.8h-1.8c.9-3.9 1.5-7.9 1.7-11.9.2-3.4.2-6.9 1.6-10 .8-1.8 2.2-3.3 3.9-4.2 1.8-.9 4-1.2 5.6-2.5 1.5-1.2 1.5-3.6-.2-4.6-2.8-1.6-6.5-2.3-10.1-2.3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <div id="toastNotif" class="toast-notif" hidden></div>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">🐾 Patitas</a>
+      <nav>
+        <ul style="display: flex; align-items: center; list-style: none; gap: 1rem; flex-wrap:wrap;">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mascotas.html">Mascotas</a></li>
+          <li><a href="especiales.html">Cuidados especiales</a></li>
+          <li><a href="productos.html">Productos</a></li>
+          <li><a href="donaciones.html" class="active">Donaciones</a></li>
+          <li><a href="acceso.html" class="btn btn-primary" style="padding:.5rem 1rem">Iniciar sesión</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="donations-section reveal visible">
+      <div class="donations-card">
+        <div class="donations-info">
+          <span class="badge-hero">🤝 Tu ayuda salva vidas</span>
+          <h1>Donaciones para refugios y mascotas especiales</h1>
+          <p>Apoya tratamientos médicos, rehabilitación de mascotas con cuidados especiales y alimento para los refugios aliados.</p>
+
+          <div class="meta-box">
+            <div class="meta-textos">
+              <span>Meta mensual de insumos médicos</span>
+              <strong id="textoMeta">$7,450 / $10,000 MXN</strong>
+            </div>
+            <div class="meta-barra-bg">
+              <div id="barraMeta" class="meta-barra-fill" style="width: 74.5%;"></div>
+            </div>
+          </div>
+
+          <div class="donacion-destinos">
+            <button type="button" class="destino-chip active" onclick="setDestino(this, 'Medicinas y rehabilitación')">💊 Medicinas y rehabilitación</button>
+            <button type="button" class="destino-chip" onclick="setDestino(this, 'Alimento especial')">🦴 Alimento especial</button>
+            <button type="button" class="destino-chip" onclick="setDestino(this, 'Vacunas y esterilización')">🩺 Vacunas y esterilización</button>
+          </div>
+        </div>
+
+        <div class="donations-form-box">
+          <h3>Elige tu aportación</h3>
+          <div class="montos-grid">
+            <button type="button" class="monto-btn" onclick="setMonto(100, this)">$100</button>
+            <button type="button" class="monto-btn active" onclick="setMonto(250, this)">$250</button>
+            <button type="button" class="monto-btn" onclick="setMonto(500, this)">$500</button>
+            <button type="button" class="monto-btn" onclick="setMonto(1000, this)">$1,000</button>
+          </div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <label for="montoInput">Otro monto (MXN)</label>
+            <input type="number" id="montoInput" value="250" min="10" step="10">
+          </div>
+
+          <div class="form-group">
+            <label for="donanteInput">Tu nombre (opcional)</label>
+            <input type="text" id="donanteInput" placeholder="Tu nombre">
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg btn-shine" style="width:100%;" onclick="donar()">💜 Donar ahora</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2026 Patitas. <a href="index.html">Inicio</a> · <a href="especiales.html">Cuidados especiales</a> · <a href="productos.html">Productos</a></p>
+    </div>
+  </footer>
+
+  <script>
+    let destino = "Medicinas y rehabilitación";
+    let totalRecaudado = 7450;
+
+    function toast(msg) {
+      const el = document.getElementById("toastNotif");
+      el.textContent = msg;
+      el.hidden = false;
+      el.classList.add("show");
+      setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.hidden = true, 300); }, 3200);
+    }
+
+    function setDestino(btn, val) {
+      document.querySelectorAll(".destino-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      destino = val;
+    }
+
+    function setMonto(val, btn) {
+      document.querySelectorAll(".monto-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("montoInput").value = val;
+    }
+
+    function donar() {
+      const monto = Number(document.getElementById("montoInput").value) || 0;
+      const nombre = document.getElementById("donanteInput").value.trim() || "Amigo de Patitas";
+      if (monto < 10) return toast("⚠️ Ingresa un monto válido.");
+      totalRecaudado += monto;
+      const pct = Math.min(100, (totalRecaudado / 10000) * 100);
+      document.getElementById("textoMeta").textContent = `$${totalRecaudado.toLocaleString("es-MX")} / $10,000 MXN`;
+      document.getElementById("barraMeta").style.width = `${pct}%`;
+      toast(`💜 ¡Gracias ${nombre}! Donación de $${monto} MXN para "${destino}".`);
+    }
+  </script>
+</body>
+</html>

@@ -1,15 +1,6 @@
 'use strict';
 
-/**
- * Migra fotografías locales /uploads/... referenciadas por Neon a Cloudinary.
- * - No modifica los JSON locales ni borra archivos de uploads.
- * - Primero revisa que todos los archivos existan.
- * - Sube con public_id determinista para que se pueda volver a ejecutar.
- * - Actualiza datos JSONB en Neon solo después de terminar las subidas.
- *
- * Ejecutar desde la raíz del proyecto:
- *   node migrar-fotos-a-cloudinary.js
- */
+
 
 require('dotenv').config();
 const fs = require('fs');
