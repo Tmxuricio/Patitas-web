@@ -1,4 +1,242 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cuidados especiales - Patitas</title><link rel="stylesheet" href="estilos.css"><style>
-.page-extra{max-width:1180px;margin:2rem auto;padding:0 1rem}.intro-extra{text-align:center;margin:2rem auto;max-width:800px}.grid-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}.card-extra{background:#fff;border-radius:14px;padding:1rem;box-shadow:var(--shadow);overflow:hidden}.card-extra img{width:100%;height:210px;object-fit:cover;border-radius:10px;background:#f4f2fa}.card-extra h2,.card-extra h3{margin:.7rem 0}.muted-extra{color:#636e72}.actions-extra{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.pill-extra{display:inline-block;padding:.3rem .65rem;border-radius:30px;background:#f0edff;color:#5145a5;font-size:.85rem;margin:.2rem}.notice-extra{background:#fff8e6;border:1px solid #f2dfaa;padding:1rem;border-radius:10px;margin:1rem 0}.empty-extra{padding:1.5rem;text-align:center;background:#fff;border-radius:12px;color:#636e72}@media(max-width:600px){.page-extra{padding:0 .8rem}.card-extra{padding:.8rem}}
-</style></head><body><header><div class="nav-container"><a href="index.html" class="logo">🐾 Patitas</a><nav><ul style="display:flex;gap:1rem;flex-wrap:wrap;list-style:none"><li><a href="index.html">Inicio</a></li><li><a href="mascotas.html">Mascotas</a></li><li><a href="especiales.html">Cuidados especiales</a></li><li><a href="productos.html">Productos</a></li><li><a href="donaciones.html">Donaciones</a></li><li><a href="acceso.html">Iniciar sesión</a></li></ul></nav></div></header><main class="page-extra"><section class="intro-extra"><span class="pill-extra">💛 Corazones valientes</span><h1>Cuidados especiales</h1><p class="muted-extra">Mascotas registradas por los refugios que requieren atención o cuidados particulares.</p></section><div id="estado" class="notice-extra">Cargando mascotas...</div><section id="grid" class="grid-extra"></section></main><footer><div class="footer-bottom"><p>© 2026 Patitas · <a href="index.html">Inicio</a> · <a href="mascotas.html">Mascotas</a></p></div></footer><script>const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function iniciar(){const estado=document.getElementById('estado'),grid=document.getElementById('grid');try{const [rm,rr]=await Promise.all([fetch('/api/mascotas'),fetch('/api/refugios')]);if(!rm.ok||!rr.ok)throw Error('No se pudieron consultar los datos.');const mascotas=await rm.json(),refugios=await rr.json();const especiales=mascotas.filter(m=>['activo','pendiente','disponible'].includes(String(m.estado||'').trim().toLowerCase())&&['condición especial','en tratamiento'].includes(String(m.estadoSalud||'').toLowerCase()));estado.hidden=especiales.length>0;estado.textContent=especiales.length?'':'Por ahora no hay mascotas disponibles registradas con cuidados especiales.';grid.innerHTML=especiales.map(m=>{const r=refugios.find(x=>String(x.id)===String(m.refugioId))||{};const foto=m.fotografia||m.imagen||'';return `<article class="card-extra">${foto?`<img src="${esc(foto)}" alt="${esc(m.nombre)}">`:''}<span class="pill-extra">${esc(m.estadoSalud)}</span><h2>${esc(m.nombre)}</h2><p>${esc(m.especie)} · ${esc(m.tamano||'Tamaño no indicado')} · ${esc(m.edadDetalle||m.edad||'Edad no indicada')}</p><p>${esc(m.descripcion||'')}</p><p><b>Refugio:</b> ${esc(r.nombre||m.refugioNombre||'Consultar refugio')}</p><p class="muted-extra">${esc(m.requisitosAdopcion||'Consulta con el refugio los cuidados y requisitos de adopción.')}</p><div class="actions-extra"><a class="btn btn-primary" href="solicitudes.html?mascota=${encodeURIComponent(m.nombre)}&especial=1">Conocer adopción</a><a class="btn btn-secondary" href="productos.html?mascota=${encodeURIComponent(m.id)}">Ver productos de apoyo</a></div></article>`}).join('');}catch(e){estado.hidden=false;estado.textContent=e.message+' Intenta actualizar la página.';}}iniciar();</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuidados especiales - Patitas</title>
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .especiales-wrap{max-width:1240px;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+    .especiales-intro{text-align:center;max-width:850px;margin:1.5rem auto 2.5rem}
+    .especiales-intro .badge-special{display:inline-block;background:#fff3d7;color:#bd7900;padding:.55rem 1rem;border-radius:30px;font-weight:800}
+    .especiales-intro h1{font-size:clamp(2rem,4vw,3rem);margin:1rem 0 .7rem}
+    .especiales-intro p{color:#687078;font-size:1.08rem;line-height:1.6}
+    .especiales-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem}
+    .especial-card{background:#fff;border:2px solid #f0c98c;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #292d3212;display:flex;flex-direction:column;min-width:0}
+    .especial-photo{height:240px;position:relative;background:#f5f2fa}
+    .especial-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .especial-photo-badge{position:absolute;left:14px;bottom:14px;background:#fff5d9;color:#b87800;border-radius:30px;padding:.55rem .85rem;font-weight:800;box-shadow:0 3px 10px #00000012}
+    .especial-body{padding:1rem 1.15rem .85rem;display:flex;flex-direction:column;flex:1}
+    .especial-type-row{display:flex;justify-content:space-between;align-items:center;color:#899096;font-size:.9rem}
+    .especial-name{letter-spacing:.16em;text-transform:uppercase;font-size:1.35rem;margin:.55rem 0 .35rem}
+    .especial-breed{font-weight:700;color:#4d5660;margin:0 0 .65rem}
+    .especial-condition{background:#fff8e3;color:#b96d12;padding:.65rem .75rem;border-radius:9px;font-weight:800;line-height:1.4;margin:.15rem 0 .65rem}
+    .especial-data{color:#7c858c;line-height:1.5;margin:.2rem 0 .8rem}
+    .especial-temperament{display:flex;align-items:center;justify-content:center;gap:.55rem;background:#7057e8;color:white;font-weight:800;padding:.85rem 1rem}
+    .especial-temperament.tranquilo{background:#35a16e}
+    .especial-actions{display:grid;grid-template-columns:1fr 1fr;background:#f5a400}
+    .especial-actions a,.especial-actions button{border:0;border-right:1px solid #ffffff55;background:transparent;color:#fff;text-align:center;text-decoration:none;font:inherit;font-weight:800;padding:.9rem .5rem;cursor:pointer}
+    .especial-actions a:hover,.especial-actions button:hover{background:#e99700}
+    .especial-empty{background:#fff;border-radius:14px;padding:1.5rem;text-align:center;color:#687078;grid-column:1/-1}
+    .especial-modal[hidden]{display:none}
+    .especial-modal{position:fixed;inset:0;z-index:9999;background:#171322b8;display:flex;align-items:center;justify-content:center;padding:1rem}
+    .especial-modal-box{background:#fff;border-radius:18px;max-width:850px;width:100%;max-height:90vh;overflow:auto;padding:1.5rem;position:relative}
+    .especial-modal-close{position:absolute;right:1rem;top:1rem;border:0;border-radius:50%;width:40px;height:40px;font-size:1.2rem;cursor:pointer;background:#f1edff;color:#5945c2}
+    .especial-modal-grid{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:1.3rem;margin-top:1.5rem}
+    .especial-modal-grid img{width:100%;max-height:340px;object-fit:cover;border-radius:12px}
+    .especial-modal-box h2{margin:.4rem 0}
+    .especial-modal-box p,.especial-modal-box li{line-height:1.55;color:#626b73}
+    .especial-modal-note{background:#fff8e3;border-left:4px solid #f2ad24;padding:1rem;border-radius:9px;margin:.8rem 0}
+    .especial-modal-links{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
+    .especial-modal-links a{display:inline-block;text-decoration:none;background:#7057e8;color:white;padding:.75rem 1rem;border-radius:30px;font-weight:800}
+    .especial-modal-links a:last-child{background:#f2a000}
+    @media(max-width:650px){.especiales-wrap{padding:1rem .8rem 3rem}.especial-photo{height:215px}.especial-modal-grid{grid-template-columns:1fr}.especial-modal-box{padding:1rem}}
+  </style>
+</head>
+<body>
+  <div id="toastNotif" class="toast-notif" hidden></div>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">🐾 Patitas</a>
+      <nav>
+        <ul style="display:flex;align-items:center;list-style:none;gap:1rem;flex-wrap:wrap">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mascotas.html">Mascotas</a></li>
+          <li><a href="especiales.html" class="active">Cuidados especiales</a></li>
+          <li><a href="productos.html">Productos</a></li>
+          <li><a href="donaciones.html">Donaciones</a></li>
+          <li><a href="acceso.html" class="btn btn-primary" style="padding:.5rem 1rem">Iniciar sesión</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="especiales-wrap">
+    <section class="especiales-intro">
+      <span class="badge-special">💛 Corazones valientes</span>
+      <h1>Perritos y gatitos con cuidados especiales</h1>
+      <p>Conoce su condición de salud, sus necesidades y las recomendaciones esenciales para darles un hogar seguro y feliz.</p>
+    </section>
+    <section>
+      <div id="gridEspeciales" class="especiales-grid">
+        <div class="especial-empty">Cargando mascotas que necesitan cuidados especiales...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detalleEspecial" class="especial-modal" hidden>
+    <div class="especial-modal-box" role="dialog" aria-modal="true" aria-labelledby="detalleNombre">
+      <button type="button" class="especial-modal-close" id="cerrarDetalle" aria-label="Cerrar">✕</button>
+      <div class="especial-modal-grid">
+        <div>
+          <img id="detalleFoto" src="" alt="">
+          <div class="especial-modal-note"><strong>💛 Condición o cuidado:</strong><p id="detalleCondicion"></p></div>
+        </div>
+        <div>
+          <span class="badge-special">🐾 Cuidados especiales</span>
+          <h2 id="detalleNombre"></h2>
+          <p id="detalleDatos"></p>
+          <p id="detalleSalud"></p>
+          <h3>Recomendaciones del refugio</h3>
+          <p id="detalleRequisitos"></p>
+          <p id="detalleRefugio"></p>
+          <div class="especial-modal-links">
+            <a id="detalleAdoptar" href="solicitudes.html">Adóptame</a>
+            <a id="detalleProductos" href="productos.html">Ver productos de apoyo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-bottom">
+      <p>© 2026 Patitas. <a href="index.html">Inicio</a> · <a href="productos.html">Productos</a> · <a href="donaciones.html">Donaciones</a></p>
+    </div>
+  </footer>
+
+<script>
+'use strict';
+
+const gridEspeciales = document.getElementById('gridEspeciales');
+let mascotasEspeciales = [];
+let refugiosEspeciales = [];
+
+function safeText(value) {
+  return String(value ?? '').trim();
+}
+function escapeHTML(value) {
+  return safeText(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[c]);
+}
+function fotoMascota(m) {
+  if (Array.isArray(m.fotografias) && m.fotografias.length) return m.fotografias[0];
+  return m.fotografia || m.imagen || '';
+}
+function necesitaCuidados(m) {
+  const salud = safeText(m.estadoSalud).toLowerCase();
+  return salud.includes('condición especial') ||
+         salud.includes('condicion especial') ||
+         salud.includes('en tratamiento') ||
+         salud.includes('discapacidad') ||
+         salud.includes('movilidad reducida') ||
+         salud.includes('visión parcial') ||
+         salud.includes('vision parcial') ||
+         salud.includes('enfermedad') ||
+         salud.includes('cuidados especiales');
+}
+function refugioDe(m) {
+  return refugiosEspeciales.find(r => String(r.id) === String(m.refugioId)) || {};
+}
+function edadDe(m) {
+  return m.edadDetalle || (m.edadAnios != null ? `${m.edadAnios} años` : '') || safeText(m.edad);
+}
+function renderEspeciales() {
+  if (!mascotasEspeciales.length) {
+    gridEspeciales.innerHTML = '<div class="especial-empty">Actualmente no hay mascotas registradas con condición especial o en tratamiento. Cuando un refugio registre una de estas condiciones, aparecerá aquí automáticamente.</div>';
+    return;
+  }
+  gridEspeciales.innerHTML = mascotasEspeciales.map(m => {
+    const foto = fotoMascota(m);
+    const refugio = refugioDe(m);
+    const salud = safeText(m.estadoSalud) || 'Cuidados especiales';
+    const personalidad = safeText(m.personalidad) || 'Personalidad no especificada';
+    const especie = safeText(m.especie).toLowerCase();
+    const tipo = especie.includes('gato') ? 'Gato especial' : 'Perro especial';
+    const edad = edadDe(m) || 'Edad no especificada';
+    const ubicacion = safeText(refugio.ubicacion || refugio.direccionMapa || refugio.direccion || m.ubicacion);
+    return `
+      <article class="especial-card">
+        <div class="especial-photo">
+          ${foto ? `<img src="${escapeHTML(foto)}" alt="${escapeHTML(m.nombre)}" loading="lazy">` : '<div style="height:100%;display:grid;place-items:center;font-size:4rem">🐾</div>'}
+          <span class="especial-photo-badge">💛 Cuidado especial</span>
+        </div>
+        <div class="especial-body">
+          <div class="especial-type-row"><span>${tipo}</span><span aria-hidden="true">♥</span></div>
+          <h2 class="especial-name">${escapeHTML(m.nombre || 'Mascota')}</h2>
+          <p class="especial-breed">${escapeHTML(m.raza || m.especie || 'Mascota')}</p>
+          <p class="especial-condition">🩺 ${escapeHTML(salud)}</p>
+          <p class="especial-data">${escapeHTML(m.sexo || 'Sexo no indicado')}, ${escapeHTML(edad)}, ${escapeHTML(m.tamano || 'Tamaño no indicado')}<br>${escapeHTML(ubicacion || refugio.nombre || m.refugioNombre || 'Ubicación no indicada')}</p>
+        </div>
+        <div class="especial-temperament ${/tranquil/i.test(personalidad) ? 'tranquilo' : ''}">🐾 ${escapeHTML(personalidad)}</div>
+        <div class="especial-actions">
+          <button type="button" data-detalle-id="${escapeHTML(m.id)}">Ver más</button>
+          <a href="solicitudes.html?mascota=${encodeURIComponent(m.id)}&especial=1">Adóptame</a>
+        </div>
+      </article>`;
+  }).join('');
+
+  gridEspeciales.querySelectorAll('[data-detalle-id]').forEach(btn => {
+    btn.addEventListener('click', () => abrirDetalle(btn.dataset.detalleId));
+  });
+}
+function abrirDetalle(id) {
+  const m = mascotasEspeciales.find(item => String(item.id) === String(id));
+  if (!m) return;
+  const refugio = refugioDe(m);
+  document.getElementById('detalleFoto').src = fotoMascota(m);
+  document.getElementById('detalleFoto').alt = safeText(m.nombre);
+  document.getElementById('detalleCondicion').textContent = safeText(m.estadoSalud) || 'Cuidados especiales';
+  document.getElementById('detalleNombre').textContent = safeText(m.nombre);
+  document.getElementById('detalleDatos').textContent =
+    [m.especie, m.sexo, edadDe(m), m.tamano].filter(Boolean).join(' · ');
+  document.getElementById('detalleSalud').textContent =
+    safeText(m.descripcion) || safeText(m.personalidad) || 'Consulta al refugio para conocer más sobre esta mascota.';
+  document.getElementById('detalleRequisitos').textContent =
+    safeText(m.requisitosAdopcion) || 'Contacta al refugio para conocer los cuidados y requisitos de adopción.';
+  document.getElementById('detalleRefugio').textContent =
+    `Refugio: ${safeText(refugio.nombre || m.refugioNombre || 'No especificado')}`;
+  document.getElementById('detalleAdoptar').href =
+    `solicitudes.html?mascota=${encodeURIComponent(m.id)}&especial=1`;
+  document.getElementById('detalleProductos').href =
+    `productos.html?mascota=${encodeURIComponent(m.id)}`;
+  document.getElementById('detalleEspecial').hidden = false;
+}
+function cerrarDetalle() {
+  document.getElementById('detalleEspecial').hidden = true;
+}
+document.getElementById('cerrarDetalle').addEventListener('click', cerrarDetalle);
+document.getElementById('detalleEspecial').addEventListener('click', event => {
+  if (event.target.id === 'detalleEspecial') cerrarDetalle();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') cerrarDetalle();
+});
+
+async function iniciarEspeciales() {
+  try {
+    const [resMascotas, resRefugios] = await Promise.all([
+      fetch('/api/mascotas'),
+      fetch('/api/refugios')
+    ]);
+    if (!resMascotas.ok) throw new Error(`No se pudieron cargar las mascotas (${resMascotas.status}).`);
+    if (!resRefugios.ok) throw new Error(`No se pudieron cargar los refugios (${resRefugios.status}).`);
+    const [datosMascotas, datosRefugios] = await Promise.all([resMascotas.json(), resRefugios.json()]);
+    if (!Array.isArray(datosMascotas) || !Array.isArray(datosRefugios)) {
+      throw new Error('La API devolvió un formato de datos inesperado.');
+    }
+    refugiosEspeciales = datosRefugios;
+    mascotasEspeciales = datosMascotas.filter(m =>
+      ['activo', 'pendiente', 'disponible'].includes(safeText(m.estado).toLowerCase()) && necesitaCuidados(m)
+    );
+    renderEspeciales();
+  } catch (error) {
+    console.error('Error en Cuidados especiales:', error);
+    gridEspeciales.innerHTML = `<div class="especial-empty">${escapeHTML(error.message || 'No se pudieron cargar las mascotas.')}</div>`;
+  }
+}
+iniciarEspeciales();
+</script>
+</body>
+</html>

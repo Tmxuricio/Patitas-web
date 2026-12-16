@@ -1,3 +1,178 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Donaciones - Patitas</title><link rel="stylesheet" href="estilos.css"><style>
-.page-extra{max-width:1180px;margin:2rem auto;padding:0 1rem}.intro-extra{text-align:center;margin:2rem auto;max-width:800px}.grid-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}.card-extra{background:#fff;border-radius:14px;padding:1rem;box-shadow:var(--shadow);overflow:hidden}.card-extra img{width:100%;height:210px;object-fit:cover;border-radius:10px;background:#f4f2fa}.card-extra h2,.card-extra h3{margin:.7rem 0}.muted-extra{color:#636e72}.actions-extra{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.pill-extra{display:inline-block;padding:.3rem .65rem;border-radius:30px;background:#f0edff;color:#5145a5;font-size:.85rem;margin:.2rem}.notice-extra{background:#fff8e6;border:1px solid #f2dfaa;padding:1rem;border-radius:10px;margin:1rem 0}.empty-extra{padding:1.5rem;text-align:center;background:#fff;border-radius:12px;color:#636e72}@media(max-width:600px){.page-extra{padding:0 .8rem}.card-extra{padding:.8rem}}
-</style></head><body><header><div class="nav-container"><a href="index.html" class="logo">🐾 Patitas</a><nav><ul style="display:flex;gap:1rem;flex-wrap:wrap;list-style:none"><li><a href="index.html">Inicio</a></li><li><a href="mascotas.html">Mascotas</a></li><li><a href="especiales.html">Cuidados especiales</a></li><li><a href="productos.html">Productos</a></li><li><a href="donaciones.html">Donaciones</a></li><li><a href="acceso.html">Iniciar sesión</a></li></ul></nav></div></header><main class="page-extra"><section class="intro-extra"><span class="pill-extra">🤝 Tu ayuda importa</span><h1>Apoya directamente a los refugios</h1><p class="muted-extra">Consulta qué necesita cada refugio y coordina una aportación voluntaria directamente con su equipo.</p></section><div class="notice-extra"><b>Transparencia:</b> Patitas no procesa pagos ni registra transferencias. Un mensaje enviado al refugio es una consulta, no confirma que una donación haya sido recibida.</div><section id="listaRefugios" class="grid-extra"><div class="empty-extra">Cargando refugios...</div></section></main><footer><div class="footer-bottom"><p>© 2026 Patitas · <a href="index.html">Inicio</a> · <a href="mascotas.html">Mascotas</a></p></div></footer><script>const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function iniciar(){const el=document.getElementById('listaRefugios');try{const r=await fetch('/api/refugios');if(!r.ok)throw Error('No se pudieron consultar los refugios.');const refugios=await r.json();el.innerHTML=refugios.length?refugios.map(x=>{const wa=String(x.whatsapp||'').replace(/\D/g,'');const msg=encodeURIComponent(`Hola, quisiera conocer cómo puedo apoyar a ${x.nombre}.`);const link=wa?`https://wa.me/${wa}?text=${msg}`:(x.correoContacto?`mailto:${encodeURIComponent(x.correoContacto)}?subject=${encodeURIComponent('Apoyo voluntario')}`:'');return `<article class="card-extra">${x.fotografia?`<img src="${esc(x.fotografia)}" alt="${esc(x.nombre)}">`:''}<h2>${esc(x.nombre)}</h2><p>${esc(x.descripcion||'Refugio aliado de Patitas.')}</p><p><b>¿Cómo apoyar?</b></p><p>${esc(x.instruccionesApoyo||'Contacta al refugio para conocer sus necesidades actuales y coordinar una aportación.')}</p>${link?`<div class="actions-extra"><a class="btn btn-primary" href="${esc(link)}" ${wa?'target="_blank" rel="noopener"':''}>Contactar para apoyar</a></div>`:'<p class="muted-extra">Este refugio aún no ha publicado WhatsApp o correo de contacto.</p>'}</article>`}).join(''):'<div class="empty-extra">Aún no hay refugios registrados.</div>';}catch(e){el.textContent=e.message;}}iniciar();</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donaciones - Patitas</title>
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .don-page{max-width:1240px;margin:0 auto;padding:2rem 1.2rem 4rem;color:#292d32}
+    .don-hero{text-align:center;max-width:850px;margin:1rem auto 2rem}
+    .don-kicker{display:inline-block;background:#f1edff;color:#7057e8;padding:.55rem 1rem;border-radius:30px;font-weight:800}
+    .don-hero h1{font-size:clamp(2rem,4vw,3rem);margin:1rem 0 .6rem}
+    .don-hero p{color:#687078;font-size:1.08rem;line-height:1.65}
+    .don-transparency{background:#fff8e6;border:1px solid #f0dfb5;border-left:5px solid #efa91b;border-radius:13px;padding:1rem 1.2rem;line-height:1.6;margin:1.5rem 0 2rem}
+    .don-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:2.5rem 0 1.2rem}
+    .don-heading h2{font-size:clamp(1.4rem,3vw,2rem);margin:0}
+    .don-count{color:#687078;font-size:.93rem}
+    .don-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.35rem}
+    .don-card{background:#fff;border:1px solid #eceaf2;border-radius:18px;overflow:hidden;box-shadow:0 8px 25px #292d320d;display:flex;flex-direction:column;min-width:0}
+    .don-photo{height:210px;background:linear-gradient(135deg,#f1edff,#fff4db);display:grid;place-items:center;font-size:4rem;overflow:hidden}
+    .don-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .don-body{padding:1.2rem;display:flex;flex-direction:column;flex:1}
+    .don-tag{align-self:flex-start;background:#f1edff;color:#7057e8;border-radius:30px;padding:.35rem .75rem;font-size:.82rem;font-weight:800}
+    .don-body h3{font-size:1.25rem;margin:.8rem 0 .45rem;overflow-wrap:anywhere}
+    .don-body p{color:#687078;line-height:1.55;margin:.3rem 0 .8rem;overflow-wrap:anywhere}
+    .don-help{background:#fff8e6;border-radius:11px;padding:.9rem;margin:.35rem 0 .8rem;color:#76531a;line-height:1.55}
+    .don-contact{margin-top:auto;padding-top:.6rem}
+    .don-contact a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#7057e8;color:#fff;padding:.8rem 1.05rem;border-radius:30px;font-weight:800}
+    .don-contact a:hover{filter:brightness(.95)}
+    .don-no-contact{font-size:.9rem;color:#7b838a!important}
+    .don-empty,.don-loading,.don-error{grid-column:1/-1;background:#fff;border-radius:15px;padding:1.5rem;text-align:center;color:#687078}
+    .don-error{color:#a33;border:1px solid #f1caca}
+    .don-how{margin-top:2.5rem;background:#f1edff;border-radius:17px;padding:1.4rem 1.5rem}
+    .don-how h2{margin:.1rem 0 .7rem}
+    .don-how ol{padding-left:1.3rem;margin:.5rem 0;color:#51477e;line-height:1.8}
+    @media(max-width:600px){.don-page{padding:1.3rem .85rem 3rem}.don-photo{height:190px}.don-body{padding:1rem}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <a href="index.html" class="logo">🐾 Patitas</a>
+    <nav>
+      <ul style="display:flex;gap:1rem;flex-wrap:wrap;list-style:none">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="mascotas.html">Mascotas</a></li>
+        <li><a href="especiales.html">Cuidados especiales</a></li>
+        <li><a href="productos.html">Productos</a></li>
+        <li><a href="donaciones.html" class="active">Donaciones</a></li>
+        <li><a href="acceso.html">Iniciar sesión</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="don-page">
+  <section class="don-hero">
+    <span class="don-kicker">💜 Tu ayuda hace la diferencia</span>
+    <h1>Apoya a los refugios de Patitas</h1>
+    <p>Cada refugio puede compartir sus necesidades actuales y explicar cómo recibir apoyo. Elige uno y comunícate directamente con su equipo.</p>
+  </section>
+
+  <div class="don-transparency">
+    <strong>🤝 Apoyo transparente:</strong> Patitas facilita el contacto entre las personas y los refugios. No recibe donaciones, no procesa pagos ni confirma transferencias. Antes de aportar, acuerda directamente con el refugio qué necesita y cómo entregar la ayuda.
+  </div>
+
+  <section>
+    <div class="don-heading">
+      <h2>🏠 Refugios que puedes apoyar</h2>
+      <span class="don-count" id="donCount"></span>
+    </div>
+    <div id="listaRefugios" class="don-grid">
+      <div class="don-loading">Cargando refugios participantes...</div>
+    </div>
+  </section>
+
+  <section class="don-how">
+    <h2>💛 ¿Cómo puedes ayudar?</h2>
+    <ol>
+      <li>Consulta las necesidades que publicó el refugio.</li>
+      <li>Presiona «Contactar para apoyar» para comunicarte con su equipo.</li>
+      <li>Confirma qué artículos o ayuda necesitan y acuerda la forma de entrega.</li>
+      <li>Solicita los datos y comprobantes directamente al refugio si vas a realizar alguna aportación económica.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-bottom">
+    <p>© 2026 Patitas · <a href="index.html">Inicio</a> · <a href="mascotas.html">Mascotas</a></p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+
+function contactoRefugio(refugio) {
+  const whatsapp = String(refugio.whatsapp || '').replace(/\D/g, '');
+  const nombre = refugio.nombre || 'el refugio';
+  const mensaje = encodeURIComponent(`Hola, quisiera conocer cómo puedo apoyar a ${nombre}. ¿Podrían compartirme sus necesidades actuales y la forma de entregar una aportación?`);
+  if (whatsapp) return {
+    href: `https://wa.me/${whatsapp}?text=${mensaje}`,
+    target: ' target="_blank" rel="noopener noreferrer"'
+  };
+  const correo = refugio.correoContacto || refugio.correo;
+  if (correo) return {
+    href: `mailto:${correo}?subject=${encodeURIComponent('Apoyo para ' + nombre)}&body=${mensaje}`,
+    target: ''
+  };
+  return null;
+}
+
+function renderRefugios(refugios) {
+  const contenedor = document.getElementById('listaRefugios');
+  document.getElementById('donCount').textContent = `${refugios.length} refugio(s) participante(s)`;
+
+  if (!refugios.length) {
+    contenedor.innerHTML = '<div class="don-empty">Aún no hay refugios registrados para mostrar.</div>';
+    return;
+  }
+
+  contenedor.innerHTML = refugios.map(refugio => {
+    const nombre = refugio.nombre || 'Refugio participante';
+    const foto = refugio.fotografia || refugio.imagen || '';
+    const descripcion = refugio.descripcion || 'Refugio participante de Patitas.';
+    const ubicacion = refugio.ubicacion || refugio.direccionMapa || refugio.direccion || '';
+    const instrucciones = refugio.instruccionesApoyo ||
+      'Contacta al refugio para conocer sus necesidades actuales y coordinar una aportación.';
+    const contacto = contactoRefugio(refugio);
+
+    return `
+      <article class="don-card">
+        <div class="don-photo">
+          ${foto
+            ? `<img src="${escapeHTML(foto)}" alt="${escapeHTML(nombre)}" loading="lazy">`
+            : '<span aria-hidden="true">🏠🐾</span>'}
+        </div>
+        <div class="don-body">
+          <span class="don-tag">💜 Refugio participante</span>
+          <h3>${escapeHTML(nombre)}</h3>
+          <p>${escapeHTML(descripcion)}</p>
+          ${ubicacion ? `<p>📍 ${escapeHTML(ubicacion)}</p>` : ''}
+          <div class="don-help">
+            <strong>¿Cómo puedes apoyar?</strong><br>
+            ${escapeHTML(instrucciones)}
+          </div>
+          <div class="don-contact">
+            ${contacto
+              ? `<a href="${escapeHTML(contacto.href)}"${contacto.target}>Contactar para apoyar</a>`
+              : '<p class="don-no-contact">Este refugio aún no ha publicado WhatsApp o correo de contacto.</p>'}
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+async function iniciarDonaciones() {
+  const contenedor = document.getElementById('listaRefugios');
+  try {
+    const respuesta = await fetch('/api/refugios');
+    if (!respuesta.ok) throw new Error(`No se pudieron consultar los refugios (${respuesta.status}).`);
+    const refugios = await respuesta.json();
+    if (!Array.isArray(refugios)) throw new Error('La API devolvió un formato de datos inesperado.');
+    renderRefugios(refugios);
+  } catch (error) {
+    console.error('Error al cargar Donaciones:', error);
+    contenedor.innerHTML = `<div class="don-error">${escapeHTML(error.message || 'No se pudieron cargar los refugios.')}</div>`;
+  }
+}
+
+iniciarDonaciones();
+</script>
+</body>
+</html>
