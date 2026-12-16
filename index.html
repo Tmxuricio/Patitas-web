@@ -1,518 +1,801 @@
 <!DOCTYPE html>
+
 <html lang="es">
+
 <head>
+
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Patitas - Adopción de Mascotas</title>
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb300' d='M45 10c-2.8 0-5.4 1.3-7.1 3.4-1.5 1.8-2.3 4.1-2.5 6.4-2.8 2.4-5.2 5.4-6.9 8.7-1.6 3.1-2.5 6.6-2.7 10.1-2.2-1.8-4.1-4.1-5.2-6.8-.7-1.8-3.3-1.6-3.7.3-1.2 5.4.1 11.3 3.7 15.6 2.5 3 6.2 4.8 10.1 4.8h14.8c2.2 0 3.7-2.2 2.9-4.2-.7-1.7-2.3-2.8-4.1-2.8h-1.8c.9-3.9 1.5-7.9 1.7-11.9.2-3.4.2-6.9 1.6-10 .8-1.8 2.2-3.3 3.9-4.2 1.8-.9 4-1.2 5.6-2.5 1.5-1.2 1.5-3.6-.2-4.6-2.8-1.6-6.5-2.3-10.1-2.3z'/%3E%3C/svg%3E">
+
   <link rel="stylesheet" href="estilos.css">
+
 </head>
+
 <body>
 
+
+
   <div id="scrollProgress" class="scroll-progress"></div>
+
   <div id="toastNotif" class="toast-notif" hidden></div>
 
-  <!-- HEADER / NAVEGACIÓN -->
+
+
+<!-- HEADER / NAVEGACIÓN -->
+
   <header>
+
     <div class="nav-container">
+
       <a href="index.html" class="logo">🐾 Patitas</a>
+
       <nav>
+
         <ul id="menuPrincipal" style="display: flex; align-items: center; list-style: none; gap: 1rem; flex-wrap:wrap;">
+
           <li><a href="index.html" class="active">Inicio</a></li>
+
           <li><a href="mascotas.html">Mascotas</a></li>
+
           <li><a href="especiales.html">Cuidados especiales</a></li>
+
           <li><a href="productos.html">Productos</a></li>
+
           <li><a href="donaciones.html">Donaciones</a></li>
+
           <li><a href="#historias-exito">Historias</a></li>
+
           <li data-refugio-only hidden><a href="publicar.html">Publicar mascota</a></li>
+
           <li data-session-only hidden><a id="linkPanel" href="panel-adoptante.html">Mi panel</a></li>
+
           <li data-guest-only><a href="acceso.html" class="btn btn-primary" style="padding:.5rem 1rem">Iniciar sesión</a></li>
+
           <li data-session-only hidden><button id="btnCerrarSesion" class="btn btn-secondary" type="button">Cerrar sesión</button></li>
+
         </ul>
+
       </nav>
+
     </div>
+
   </header>
 
+
+
   <main>
-    <!-- HERO -->
+
+<!-- HERO -->
+
     <section class="hero-split reveal">
+
       <div class="hero-content">
+
         <span class="badge-hero bounce-badge">💜 Adopción responsable</span>
+
         <h1>Encuentra un nuevo mejor amigo</h1>
+
         <p>
+
           Patitas es una plataforma para facilitar la adopción de mascotas y ayudar a los refugios a encontrarles un hogar lleno de amor.
+
         </p>
+
         <div class="hero-actions">
+
           <a href="mascotas.html" class="btn btn-primary btn-lg btn-shine">Ver mascotas</a>
+
           <a href="especiales.html" class="btn btn-special btn-lg">💛 Cuidados especiales</a>
+
           <a href="donaciones.html" class="btn btn-outline btn-lg">Donar ahora</a>
+
         </div>
+
       </div>
+
       <div class="hero-visual">
+
         <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80" alt="Perros felices adoptados" class="float-img">
+
         <div class="floating-badge">
+
           <span class="floating-icon">🏠</span>
+
           <div>
+
             <strong>+140 finales felices</strong>
+
             <small>Familias unidas este año</small>
+
           </div>
+
         </div>
+
       </div>
+
     </section>
 
-    <!-- ESTADÍSTICAS -->
+
+
+<!-- ESTADÍSTICAS -->
+
     <section class="stats-banner reveal">
+
       <div class="stat-item">
+
         <span class="stat-number">+140</span>
+
         <span class="stat-label">Mascotas adoptadas</span>
+
       </div>
+
       <div class="stat-item">
+
         <span class="stat-number">24</span>
+
         <span class="stat-label">Especiales rehabilitados</span>
+
       </div>
+
       <div class="stat-item">
+
         <span class="stat-number">18</span>
+
         <span class="stat-label">Refugios aliados</span>
+
       </div>
+
     </section>
 
-    <!-- MASCOTAS DESTACADAS -->
-    <section class="features reveal">
+
+
+<!-- MASCOTAS REGISTRADAS -->
+    <section class="features reveal" id="mascotas-inicio">
       <div class="section-header">
         <span class="badge-hero">🐾 Esperando hogar</span>
-        <h2>Mascotas listas para adoptar</h2>
-        <p>Conoce a algunos perritos y gatitos destacados, su historia de rescate y qué productos combinan con ellos.</p>
+        <h2>Mascotas que buscan hogar</h2>
+        <p>Conoce a las mascotas que los refugios han publicado en Patitas.</p>
       </div>
-
-      <div id="gridMascotasInicio" class="catalogo-grid"></div>
-
-      <div style="text-align: center; margin-top: 2rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-        <a href="mascotas.html" class="btn btn-primary btn-shine">Ver todas las mascotas</a>
-        <a href="especiales.html" class="btn btn-special">Ver mascotas con cuidados especiales ›</a>
+      <div id="gridMascotasInicio" class="catalogo-grid">
+        <p style="text-align:center;grid-column:1/-1;">Cargando mascotas...</p>
       </div>
     </section>
 
     <!-- CÓMO FUNCIONA -->
+
     <section class="features reveal">
+
       <div class="section-header">
+
         <h2>¿Cómo funciona Patitas?</h2>
+
         <p>Un proceso transparente, rápido y seguro para adoptantes y refugios.</p>
+
       </div>
+
       <div class="grid-cards">
+
         <a href="mascotas.html" class="card card-link">
+
           <div class="card-icon">🐕</div>
+
           <h3>Buscar mascotas</h3>
+
           <p>Consulta las mascotas disponibles para adopción y encuentra tu compañero ideal.</p>
+
         </a>
+
         <a href="productos.html" class="card card-link">
+
           <div class="card-icon">🛍️</div>
+
           <h3>Productos recomendados</h3>
+
           <p>Encuentra alimento, accesorios y apoyos según la raza, tamaño o condición de tu mascota.</p>
+
         </a>
+
         <a href="donaciones.html" class="card card-link">
+
           <div class="card-icon">❤️</div>
+
           <h3>Donaciones y apoyo</h3>
+
           <p>Apoya a los refugios y a peluditos de cuidados especiales con insumos o aportaciones.</p>
+
         </a>
+
       </div>
+
     </section>
 
-    <!-- HISTORIAS DE ÉXITO -->
+
+
+<!-- HISTORIAS DE ÉXITO -->
+
     <section id="historias-exito" class="stories-section reveal">
+
       <div class="section-header">
+
         <span class="badge-hero">✨ Finales felices</span>
+
         <h2>Historias de rescate compartidas</h2>
+
         <p>Conoce cómo cambió la vida de estos peluditos gracias a personas que decidieron adoptar.</p>
+
       </div>
+
+
 
       <div class="stories-grid">
+
         <article class="story-card">
+
           <div class="story-img-wrapper">
+
             <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80" alt="Max en su nuevo hogar">
+
             <span class="story-tag">Adoptado hace 4 meses</span>
+
           </div>
+
           <div class="story-body">
+
             <div class="story-meta">
+
               <h3>Max</h3>
+
               <span>Refugio Huellitas de Amor</span>
+
             </div>
+
             <p class="story-rescue-note"><strong>Su rescate:</strong> Encontrado desnutrido y asustado cerca de una avenida principal.</p>
+
             <blockquote class="story-quote">
+
               "Al principio era súper tímido, pero hoy es el rey de la casa. Nos recibe saltando todos los días al volver del trabajo."
+
             </blockquote>
+
             <div class="story-author">
+
               <div class="author-avatar">CM</div>
+
               <div>
+
                 <strong>Camila Mendoza</strong>
+
                 <small>Adoptante de Max</small>
+
               </div>
+
             </div>
+
           </div>
+
         </article>
 
+
+
         <article class="story-card">
+
           <div class="story-img-wrapper">
+
             <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80" alt="Nala descansando">
+
             <span class="story-tag">Adoptada hace 6 meses</span>
+
           </div>
+
           <div class="story-body">
+
             <div class="story-meta">
+
               <h3>Nala</h3>
+
               <span>Albergue Gatitos del Sur</span>
+
             </div>
+
             <p class="story-rescue-note"><strong>Su rescate:</strong> Rescatada de una caja bajo la lluvia cuando apenas tenía un mes de nacida.</p>
+
             <blockquote class="story-quote">
+
               "El proceso en Patitas fue rapidísimo. Nala se adaptó en dos días y ahora duerme encima de mi teclado mientras estudio."
+
             </blockquote>
+
             <div class="story-author">
+
               <div class="author-avatar">DR</div>
+
               <div>
+
                 <strong>Diego Ramírez</strong>
+
                 <small>Adoptante de Nala</small>
+
               </div>
+
             </div>
+
           </div>
+
         </article>
 
+
+
         <article class="story-card">
+
           <div class="story-img-wrapper">
+
             <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=600&q=80" alt="Toby jugando en el parque">
+
             <span class="story-tag">Adoptado hace 1 año</span>
+
           </div>
+
           <div class="story-body">
+
             <div class="story-meta">
+
               <h3>Toby</h3>
+
               <span>Patitas Libres A.C.</span>
+
             </div>
+
             <p class="story-rescue-note"><strong>Su rescate:</strong> Llevaba más de un año esperando familia por ser un perrito adulto.</p>
+
             <blockquote class="story-quote">
+
               "Adoptar a un perro adulto fue la mejor decisión. Es tranquilo, educado y tiene un corazón enorme."
+
             </blockquote>
+
             <div class="story-author">
+
               <div class="author-avatar">LF</div>
+
               <div>
+
                 <strong>Laura Fuentes</strong>
+
                 <small>Adoptante de Toby</small>
+
               </div>
+
             </div>
+
           </div>
+
         </article>
+
       </div>
+
+
 
       <div class="share-story-box">
+
         <div>
+
           <h3>¿Ya adoptaste a través de Patitas?</h3>
+
           <p>Comparte una foto y tu experiencia para inspirar a más familias a darle hogar a un rescatado.</p>
+
         </div>
+
         <a href="acceso.html" class="btn btn-primary">Compartir mi historia</a>
+
       </div>
+
     </section>
 
-    <!-- BANNER FINAL -->
+
+
+<!-- BANNER FINAL -->
+
     <section class="cta-banner reveal">
+
       <h2>Ellos ya están listos para conocerte</h2>
+
       <p>Explora el catálogo, conoce a los peluditos especiales o apoya con una donación.</p>
+
       <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+
         <a href="mascotas.html" class="btn btn-white btn-lg">Explorar mascotas</a>
+
         <a href="donaciones.html" class="btn btn-special btn-lg">Hacer una donación</a>
+
       </div>
+
     </section>
+
   </main>
 
-  <!-- MODAL DETALLE (3 COLUMNAS) -->
+
+
+<!-- MODAL DETALLE (3 COLUMNAS) -->
+
   <div id="modalDetalle" class="modal-overlay" hidden onclick="if(event.target === this) cerrarModalDetalle()">
+
     <div class="modal-ficha-completa">
+
       <button type="button" class="modal-close" onclick="cerrarModalDetalle()" aria-label="Cerrar">✕</button>
+
       <div id="modalBreadcrumb" class="ficha-breadcrumb"></div>
 
+
+
       <div class="ficha-tres-columnas">
+
         <div class="ficha-col-fotos">
+
           <div class="ficha-foto-principal">
+
             <img id="modalFotoPrincipal" src="" alt="">
+
           </div>
+
           <div id="modalMiniaturas" class="ficha-miniaturas"></div>
 
+
+
           <div class="historia-rescate-card">
+
             <span id="modalOrigenBadge" class="origen-pill"></span>
+
             <h4>📖 Su historia de rescate</h4>
+
             <p id="modalHistoriaRescate"></p>
+
           </div>
+
         </div>
+
+
 
         <div class="ficha-col-centro">
+
           <div id="modalEspecialBanner" class="especial-alerta-box" hidden>
+
             <strong>💛 Recomendación de cuidado especial (<span id="modalCondicionTitulo"></span>):</strong>
+
             <p id="modalRecomendacionCuidado"></p>
+
           </div>
+
+
 
           <h2 id="modalNombre" class="ficha-titulo-nombre"></h2>
+
           <p id="modalTipoTexto" class="ficha-sub-tipo"></p>
+
           <p id="modalRazaTexto" class="ficha-sub-raza"></p>
+
           <p id="modalTempTexto" class="ficha-sub-temp"></p>
 
+
+
           <div class="ficha-tabla-datos">
+
             <div class="ficha-fila"><span>Género</span><strong id="modalGenero"></strong></div>
+
             <div class="ficha-fila"><span>Edad</span><strong id="modalEdad"></strong></div>
+
             <div class="ficha-fila"><span>Tamaño</span><strong id="modalTamano"></strong></div>
+
             <div class="ficha-fila"><span>Sociable con</span><strong id="modalSociable"></strong></div>
+
             <div class="ficha-fila"><span>Localización</span><strong id="modalUbicacion"></strong></div>
+
           </div>
+
+
 
           <div class="ficha-medidores">
+
             <div class="medidor-fila"><span>Nivel de energía</span><div id="medidorEnergia" class="iconos-escala"></div></div>
+
             <div class="medidor-fila"><span>Nivel de estrés</span><div id="medidorEstres" class="iconos-escala"></div></div>
+
             <div class="medidor-fila"><span>Cuidados requeridos</span><div id="medidorCuidados" class="iconos-escala"></div></div>
+
           </div>
+
+
 
           <div class="ficha-botones-centro">
+
             <a id="modalBtnAdoptar" href="solicitudes.html" class="btn-ficha-adoptar">Adóptame</a>
+
             <a id="modalBtnProductos" href="productos.html" class="btn-ficha-productos">🛍️ Productos recomendados para él/ella</a>
+
             <button type="button" id="modalBtnFavorito" class="btn-ficha-favorito" onclick="toggleFavoritoModal()">♥ Agrégame como favorito</button>
+
           </div>
+
         </div>
+
+
 
         <div class="ficha-col-derecha">
+
           <div class="protector-box">
+
             <h3>S O B R E   E L   P R O T E C T O R</h3>
+
             <p><strong>Nombre:</strong> <span id="modalProtectorNombre"></span></p>
+
             <p><strong>Asociación:</strong> <span id="modalProtectorAsociacion"></span></p>
+
             <p><strong>Email:</strong> <span id="modalProtectorEmail"></span></p>
+
             <p class="req-titulo">Requisitos de adopción:</p>
+
             <ul id="modalRequisitos" class="req-lista"></ul>
+
             <a href="mascotas.html" class="link-mas-protector">Más adoptables de este protector ›</a>
+
           </div>
+
+
 
           <div id="modalTemperamentoCard" class="temperamento-detalle-box">
+
             <div class="temperamento-detalle-head">
+
               <span id="modalTemperamentoIcono"></span>
+
               <h4 id="modalTemperamentoTitulo"></h4>
+
             </div>
+
             <p id="modalTemperamentoDesc"></p>
+
           </div>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
 
-  <!-- FOOTER -->
+
+
+<!-- FOOTER -->
+
   <footer>
+
     <div class="footer-grid">
+
       <div class="footer-brand">
+
         <a href="index.html" class="logo">🐾 Patitas</a>
+
         <p>Plataforma dedicada a conectar refugios de animales con hogares responsables y llenos de cariño.</p>
+
       </div>
+
       <div class="footer-links">
+
         <h4>Secciones</h4>
+
         <ul>
+
           <li><a href="mascotas.html">Catálogo de mascotas</a></li>
+
           <li><a href="especiales.html">Cuidados especiales</a></li>
+
           <li><a href="productos.html">Productos recomendados</a></li>
+
           <li><a href="donaciones.html">Donaciones</a></li>
+
         </ul>
+
       </div>
+
       <div class="footer-links">
+
         <h4>Participa</h4>
+
         <ul>
+
           <li><a href="acceso.html">Iniciar sesión</a></li>
+
           <li><a href="publicar.html">Publicar mascota</a></li>
+
         </ul>
+
       </div>
+
     </div>
+
     <div class="footer-bottom">
+
       <p>© 2026 Patitas. Todos los derechos reservados.</p>
+
     </div>
+
   </footer>
 
+
+
   <script>
+
   (async function controlarMenuPorRol() {
+
     try {
-      const respuesta = await fetch('/api/auth/me');
-      const datos = await respuesta.json();
-      const usuario = datos.usuario;
+
+const respuesta = await fetch('/api/auth/me');
+
+const datos = await respuesta.json();
+
+const usuario = datos.usuario;
+
       document.querySelectorAll('[data-refugio-only]').forEach(el => { el.hidden = !usuario || usuario.rol !== 'refugio'; });
+
       document.querySelectorAll('[data-session-only]').forEach(el => { el.hidden = !usuario; });
+
       document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = !!usuario; });
-      const panel = document.getElementById('linkPanel');
+
+const panel = document.getElementById('linkPanel');
+
       if (panel && usuario) panel.href = usuario.rol === 'refugio' ? 'panel-refugio.html' : 'panel-adoptante.html';
-      const salir = document.getElementById('btnCerrarSesion');
+
+const salir = document.getElementById('btnCerrarSesion');
+
       if (salir) salir.addEventListener('click', async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = 'acceso.html'; });
+
     } catch (error) { console.error('No se pudo cargar el menú de usuario:', error); }
+
   })();
+
   </script>
 
+
+
   <script>
-    const mascotasDestacadas = [
-      {
-        id: 1, nombre: "Astrid", especie: "perro", raza: "Mestizo/criollo", sexo: "Hembra",
-        etapa: "Cachorro", tamano: "Mediano", sociableCon: "Adultos y otros perros",
-        ubicacion: "Ecatepec, Estado de México", temperamento: "Juguetón",
-        especial: false, condicion: "Sana y vacunada", recomendacionCuidado: "",
-        energia: 5, estres: 2, cuidados: 2,
-        origenTipo: "Rescatada en vía pública",
-        historiaRescate: "Astrid fue encontrada junto a sus hermanitos cerca de un canal en Ecatepec. Tras atención veterinaria recuperó toda su energía y alegría.",
-        descripcion: "Soy una perrita naturalmente juguetona, curiosa y de confianza. Llévame a una caminata larga todos los días y seré tu compañera más leal.",
-        fotos: ["https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80"],
-        protector: { nombre: "Peludos de Gaia", asociacion: "Lorena Rojo", email: "peludos.gaia@hotmail.com",
-          requisitos: ["Llenar formato de adopción", "Entrevista previa", "Copia INE y comprobante de domicilio", "Firma de contrato"] }
-      },
-      {
-        id: 2, nombre: "Misu", especie: "gato", raza: "Doméstico de pelo corto", sexo: "Macho",
-        etapa: "Cachorro", tamano: "Chico", sociableCon: "Niños, adultos y gatos",
-        ubicacion: "Ecatepec, Estado de México", temperamento: "Cariñoso",
-        especial: false, condicion: "Sano y desparasitado", recomendacionCuidado: "",
-        energia: 4, estres: 1, cuidados: 2,
-        origenTipo: "Entregado al refugio",
-        historiaRescate: "Su familia anterior tuvo que mudarse de emergencia y lo entregó responsablemente al refugio para asegurarle un hogar amoroso.",
-        descripcion: "Soy un gatito muy dulce que ama ronronear en el sillón y jugar. Ya uso arenero perfectamente.",
-        fotos: ["https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80"],
-        protector: { nombre: "Albergue Gatitos del Sur", asociacion: "Mariana Torres", email: "contacto@gatitosdelsur.org",
-          requisitos: ["Cuestionario de adopción felina", "Ventanas protegidas", "Copia INE y comprobante de domicilio"] }
-      },
-      {
-        id: 3, nombre: "Stark", especie: "perro", raza: "Mestizo/criollo", sexo: "Macho",
-        etapa: "Adulto", tamano: "Mediano", sociableCon: "Adultos y niños",
-        ubicacion: "Ecatepec, Estado de México", temperamento: "Inteligente",
-        especial: false, condicion: "Sano y esterilizado", recomendacionCuidado: "",
-        energia: 3, estres: 2, cuidados: 2,
-        origenTipo: "Rescatado de abandono",
-        historiaRescate: "Stark pasó meses afuera de un mercado local. Los vecinos pidieron apoyo al refugio y hoy es un perro equilibrado y obediente.",
-        descripcion: "Soy un perro atento, equilibrado y aprendo trucos muy rápido.",
-        fotos: ["https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80"],
-        protector: { nombre: "Huellitas de Amor", asociacion: "Carlos Méndez", email: "huellitas.ecatepec@gmail.com",
-          requisitos: ["Entrevista con adoptante", "Comprobante de domicilio", "Vacunación anual y contrato"] }
-      },
-      {
-        id: 4, nombre: "Luna", especie: "gato", raza: "Carey / Mestizo", sexo: "Hembra",
-        etapa: "Adulto", tamano: "Mediano", sociableCon: "Adultos y hogares tranquilos",
-        ubicacion: "Ecatepec, Estado de México", temperamento: "Tranquilo",
-        especial: false, condicion: "Sana y esterilizada", recomendacionCuidado: "",
-        energia: 2, estres: 3, cuidados: 2,
-        origenTipo: "Rescatada de azotea",
-        historiaRescate: "Rescatada de una vivienda deshabitada. Hoy es una gatita muy serena que adora las tardes tranquilas.",
-        descripcion: "Soy una gatita observadora y muy tranquila, ideal para acompañar en casa.",
-        fotos: ["https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=600&q=80"],
-        protector: { nombre: "Patitas Libres A.C.", asociacion: "Sofía Aguilar", email: "adopciones@patitaslibres.mx",
-          requisitos: ["Formato de pre-adopción", "Hogar interior", "Copia INE y contrato"] }
-      }
-    ];
+'use strict';
 
-    function obtenerEncabezadoEspecie(especie, etapa) {
-      const esp = (especie || "").toLowerCase();
-      const et = (etapa || "").toLowerCase();
-      if (esp === "gato") return et === "cachorro" ? "Gatito en adopción" : "Gato en adopción";
-      return et === "cachorro" ? "Perrito en adopción" : "Perro en adopción";
-    }
+const gridMascotasInicio = document.getElementById('gridMascotasInicio');
 
-    function obtenerIconoEspecieSVG(especie, size = 22) {
-      if ((especie || "").toLowerCase() === "gato") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l3.5 3.5A7.5 7.5 0 0 1 12 6.8c1.2 0 2.4.3 3.5.7L19 4v6.2c.6 1 .9 2.1.9 3.3 0 3.9-3.5 6.5-7.9 6.5s-7.9-2.6-7.9-6.5c0-1.2.3-2.3.9-3.3V4zm4.5 9.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm5 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>`;
-      }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M18 4l-2.2 2.2A6.5 6.5 0 0 0 12 5.2c-1.4 0-2.7.4-3.8 1L6 4v5.5L3.5 12l2.5 1.5V19h4v-3h4v3h4v-5.5l2.5-1.5L18 9.5V4zm-8 7.5a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm4 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>`;
-    }
+function textoSeguro(valor, alternativo = 'No especificado') {
+  const texto = String(valor ?? '').trim();
+  return texto || alternativo;
+}
 
-    function generarEscalaMascota(nivel, especie, colorActivo) {
-      const valor = Math.max(1, Math.min(5, Number(nivel) || 3));
-      const svg = obtenerIconoEspecieSVG(especie, 20);
-      let html = "";
-      for (let i = 1; i <= 5; i++) {
-        const activo = i <= valor;
-        html += `<span class="icono-nivel ${activo ? "activo" : "inactivo"}" style="${activo ? `color:${colorActivo}` : ""}">${svg}</span>`;
-      }
-      return html;
-    }
+function escaparHTML(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[caracter]);
+}
 
-    function obtenerEstiloTemperamento(temperamento, especie) {
-      const temp = (temperamento || "").toLowerCase();
-      const iconoEspecie = obtenerIconoEspecieSVG(especie, 22);
-      let claseColor = "temp-carinoso";
-      if (temp.includes("juguet")) claseColor = "temp-jugueton";
-      else if (temp.includes("intelig")) claseColor = "temp-inteligente";
-      else if (temp.includes("tranquil")) claseColor = "temp-tranquilo";
-      return { iconoEspecie, claseColor, texto: temperamento || "Cariñoso" };
-    }
+function obtenerFotoMascota(mascota) {
+  let foto = mascota.fotografia || mascota.foto || '';
+  if (!foto && Array.isArray(mascota.fotografias)) foto = mascota.fotografias[0] || '';
+  if (!foto && Array.isArray(mascota.fotos)) foto = mascota.fotos[0] || '';
+  if (Array.isArray(foto)) foto = foto[0] || '';
+  if (foto && typeof foto === 'object') {
+    foto = foto.url || foto.secure_url || foto.src || '';
+  }
+  return typeof foto === 'string' ? foto : '';
+}
 
-    function abrirModalDetalle(id) {
-      const m = mascotasDestacadas.find(item => item.id === id);
-      if (!m) return;
-      const temp = obtenerEstiloTemperamento(m.temperamento, m.especie);
-      document.getElementById("modalBreadcrumb").innerHTML =
-        `Inicio » Buscar » ${m.especie === "gato" ? "Gatos" : "Perros"} » <span>${m.nombre}</span>`;
-      document.getElementById("modalFotoPrincipal").src = m.fotos[0];
-      document.getElementById("modalMiniaturas").innerHTML = `<img src="${m.fotos[0]}" class="miniatura-img activa" alt="${m.nombre}">`;
-      document.getElementById("modalOrigenBadge").textContent = `🐾 ${m.origenTipo}`;
-      document.getElementById("modalHistoriaRescate").textContent = m.historiaRescate;
-      document.getElementById("modalNombre").textContent = m.nombre;
-      document.getElementById("modalTipoTexto").textContent = obtenerEncabezadoEspecie(m.especie, m.etapa);
-      document.getElementById("modalRazaTexto").textContent = m.raza;
-      document.getElementById("modalTempTexto").textContent = m.temperamento;
-      document.getElementById("modalGenero").textContent = m.sexo;
-      document.getElementById("modalEdad").textContent = m.etapa;
-      document.getElementById("modalTamano").textContent = m.tamano;
-      document.getElementById("modalSociable").textContent = m.sociableCon;
-      document.getElementById("modalUbicacion").textContent = m.ubicacion;
-      document.getElementById("medidorEnergia").innerHTML = generarEscalaMascota(m.energia, m.especie, "#f28544");
-      document.getElementById("medidorEstres").innerHTML = generarEscalaMascota(m.estres, m.especie, "#6c5ce7");
-      document.getElementById("medidorCuidados").innerHTML = generarEscalaMascota(m.cuidados, m.especie, "#e67e22");
-      document.getElementById("modalBtnAdoptar").href = `solicitudes.html?mascota=${encodeURIComponent(m.nombre)}`;
-      document.getElementById("modalBtnProductos").href = `productos.html?mascota=${m.id}`;
-      document.getElementById("modalProtectorNombre").textContent = m.protector.nombre;
-      document.getElementById("modalProtectorAsociacion").textContent = m.protector.asociacion;
-      document.getElementById("modalProtectorEmail").textContent = m.protector.email;
-      document.getElementById("modalRequisitos").innerHTML = m.protector.requisitos.map(r => `<li>- ${r}</li>`).join("");
-      const cardTemp = document.getElementById("modalTemperamentoCard");
-      cardTemp.className = `temperamento-detalle-box ${temp.claseColor}`;
-      document.getElementById("modalTemperamentoIcono").innerHTML = temp.iconoEspecie;
-      document.getElementById("modalTemperamentoTitulo").textContent = m.temperamento;
-      document.getElementById("modalTemperamentoDesc").textContent = m.descripcion;
-      document.getElementById("modalDetalle").hidden = false;
-      document.body.style.overflow = "hidden";
-    }
+function especieTexto(especie, etapa) {
+  const esGato = String(especie || '').toLowerCase().includes('gato');
+  const esCachorro = String(etapa || '').toLowerCase().includes('cachorro');
+  return esGato
+    ? (esCachorro ? 'Gatito en adopción' : 'Gato en adopción')
+    : (esCachorro ? 'Perrito en adopción' : 'Perro en adopción');
+}
 
-    function cerrarModalDetalle() {
-      document.getElementById("modalDetalle").hidden = true;
-      document.body.style.overflow = "";
-    }
+function obtenerTemperamento(mascota) {
+  return textoSeguro(mascota.temperamento || mascota.personalidad, 'Conóceme');
+}
 
-    function toggleFavoritoModal() {
-      const btn = document.getElementById("modalBtnFavorito");
-      const ok = btn.classList.toggle("guardado");
-      btn.textContent = ok ? "♥ Agregado a favoritos" : "♥ Agrégame como favorito";
-    }
+function crearTarjetaMascota(mascota) {
+  const id = mascota.id ?? mascota._id ?? '';
+  const nombre = textoSeguro(mascota.nombre, 'Mascota');
+  const especie = textoSeguro(mascota.especie, 'Mascota');
+  const etapa = textoSeguro(mascota.etapa || mascota.edad, 'Edad no especificada');
+  const tamano = textoSeguro(mascota.tamano, 'Tamaño no especificado');
+  const sexo = textoSeguro(mascota.sexo || mascota.genero, 'Sexo no especificado');
+  const raza = textoSeguro(mascota.raza, 'Mestizo');
+  const ubicacion = textoSeguro(mascota.ubicacion || mascota.direccion || mascota.localizacion, 'Ubicación no especificada');
+  const foto = obtenerFotoMascota(mascota);
+  const temperamento = obtenerTemperamento(mascota);
+  const origen = textoSeguro(mascota.origenTipo || mascota.origen || mascota.historiaOrigen, 'En adopción');
+  const urlFoto = foto ? escaparHTML(foto) : '';
+  const idSeguro = escaparHTML(id);
+  const nombreSeguro = escaparHTML(nombre);
+  const tipo = escaparHTML(especieTexto(especie, etapa));
+  const esGato = String(especie).toLowerCase().includes('gato');
+  const icono = esGato ? '🐱' : '🐾';
 
-    document.getElementById("gridMascotasInicio").innerHTML = mascotasDestacadas.map(m => {
-      const temp = obtenerEstiloTemperamento(m.temperamento, m.especie);
-      return `
-        <article class="mascota-ficha">
-          <div class="mascota-ficha-foto-box">
-            <img src="${m.fotos[0]}" alt="${m.nombre}" loading="lazy">
-            <span class="badge-origen-foto">${m.origenTipo}</span>
-          </div>
-          <div class="mascota-ficha-header">
-            <div class="mascota-ficha-top">
-              <span class="mascota-tipo-label">${obtenerEncabezadoEspecie(m.especie, m.etapa)}</span>
-              <button type="button" class="btn-favorito" onclick="this.classList.toggle('activo')">♥</button>
-            </div>
-            <h3 class="mascota-nombre">${m.nombre}</h3>
-            <p class="mascota-raza">${m.raza}</p>
-            <p class="mascota-datos">${m.sexo}, ${m.etapa}, ${m.tamano}<br>${m.ubicacion}</p>
-          </div>
-          <div class="mascota-temperamento ${temp.claseColor}">${temp.iconoEspecie}<span>${temp.texto}</span></div>
-          <div class="mascota-acciones">
-            <button type="button" class="btn-ver-mas" onclick="abrirModalDetalle(${m.id})">Ver más</button>
-            <a href="solicitudes.html?mascota=${encodeURIComponent(m.nombre)}" class="btn-adoptame">Adóptame</a>
-          </div>
-        </article>`;
-    }).join("");
+  return `
+    <article class="mascota-ficha">
+      <div class="mascota-ficha-foto-box">
+        ${urlFoto
+          ? `<img src="${urlFoto}" alt="Fotografía de ${nombreSeguro}" loading="lazy" style="width:100%;height:220px;object-fit:contain;object-position:center;background:#f1efff;">`
+          : `<div style="height:220px;display:grid;place-items:center;background:#f1efff;font-size:3rem;">${icono}</div>`}
+        <span class="badge-origen-foto">${escaparHTML(origen)}</span>
+      </div>
+      <div class="mascota-ficha-header">
+        <div class="mascota-ficha-top">
+          <span class="mascota-tipo-label">${tipo}</span>
+          <button type="button" class="btn-favorito" aria-label="Marcar como favorito" onclick="this.classList.toggle('activo')">♥</button>
+        </div>
+        <h3 class="mascota-nombre">${nombreSeguro}</h3>
+        <p class="mascota-raza">${escaparHTML(raza)}</p>
+        <p class="mascota-datos">${escaparHTML(sexo)}, ${escaparHTML(etapa)}, ${escaparHTML(tamano)}<br>${escaparHTML(ubicacion)}</p>
+      </div>
+      <div class="mascota-temperamento">${icono}<span>${escaparHTML(temperamento)}</span></div>
+      <div class="mascota-acciones">
+        <a class="btn-ver-mas" href="mascotas.html${idSeguro ? `?mascota=${encodeURIComponent(id)}` : ''}">Ver más</a>
+        <a class="btn-adoptame" href="solicitudes.html?mascota=${encodeURIComponent(nombre)}">Adóptame</a>
+      </div>
+    </article>`;
+}
 
-    window.addEventListener("scroll", () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      document.getElementById("scrollProgress").style.width = `${h > 0 ? (window.scrollY / h) * 100 : 0}%`;
+async function cargarMascotasInicio() {
+  if (!gridMascotasInicio) return;
+
+  try {
+    const respuesta = await fetch('/api/mascotas', {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+
+    const datos = await respuesta.json();
+    const mascotas = Array.isArray(datos)
+      ? datos
+      : (Array.isArray(datos.mascotas) ? datos.mascotas : []);
+
+    const disponibles = mascotas.filter(mascota => {
+      const estado = String(mascota.estado || mascota.estatus || 'Activo').toLowerCase();
+      return !['adoptado', 'adoptada', 'inactivo', 'eliminado'].includes(estado);
     });
 
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
-  </script>
+    if (!disponibles.length) {
+      gridMascotasInicio.innerHTML = '<p style="text-align:center;grid-column:1/-1;">Por ahora no hay mascotas disponibles. ¡Vuelve pronto!</p>';
+      return;
+    }
+
+    gridMascotasInicio.innerHTML = disponibles.slice(0, 4).map(crearTarjetaMascota).join('');
+  } catch (error) {
+    console.error('No se pudieron cargar las mascotas de Patitas:', error);
+    gridMascotasInicio.innerHTML = '<p style="text-align:center;grid-column:1/-1;">No fue posible cargar las mascotas. Puedes consultar el <a href="mascotas.html">catálogo completo</a>.</p>';
+  }
+}
+
+cargarMascotasInicio();
+
+window.addEventListener('scroll', () => {
+  const altura = document.documentElement.scrollHeight - window.innerHeight;
+  const barra = document.getElementById('scrollProgress');
+  if (barra) barra.style.width = `${altura > 0 ? (window.scrollY / altura) * 100 : 0}%`;
+});
+
+if ('IntersectionObserver' in window) {
+  const observador = new IntersectionObserver(entradas => {
+    entradas.forEach(entrada => {
+      if (entrada.isIntersecting) entrada.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(elemento => observador.observe(elemento));
+} else {
+  document.querySelectorAll('.reveal').forEach(elemento => elemento.classList.add('visible'));
+}
+</script>
+
 </body>
+
 </html>

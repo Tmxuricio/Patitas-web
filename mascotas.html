@@ -184,6 +184,51 @@
     .bloque-apoyo{margin-top:1rem;padding:1rem;border:1px solid #e7e2fb;border-radius:12px;background:#fbfaff;text-align:left}.bloque-apoyo h4{margin:0 0 .5rem;color:var(--primary-color)}.lista-productos-apoyo{display:flex;gap:.4rem;flex-wrap:wrap;padding:0;margin:.6rem 0;list-style:none}.lista-productos-apoyo li{font-size:.86rem;background:#eeeafd;color:#5145a5;border-radius:18px;padding:.35rem .65rem}.bloque-apoyo p{font-size:.9rem;margin:.4rem 0}.visor-foto{display:none;position:fixed;inset:0;z-index:3000;background:rgba(15,15,25,.92);padding:2vh 2vw;align-items:center;justify-content:center;overflow:auto}.visor-foto.visible{display:flex}.visor-foto-contenido{width:min(1100px,96vw);max-height:96vh;overflow:auto;background:#fff;border-radius:14px;padding:1rem;position:relative;text-align:center}.visor-foto-cerrar{position:sticky;float:right;top:0;border:0;border-radius:50%;width:42px;height:42px;background:#eee;font-size:1.8rem;cursor:pointer;z-index:2}.visor-foto img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:.4rem auto 1rem;border-radius:10px;background:#f5f4fa}.visor-foto h3{color:var(--primary-color);margin:.4rem}.visor-foto p{margin:.4rem auto;max-width:850px}.foto-principal{cursor:zoom-in}.boton-apoyo{display:inline-block;margin-top:.4rem;text-decoration:none}
     .accesos-rapidos-catalogo{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
     @media(max-width:600px){.filtros{padding:1rem}.contenedor-filtros{grid-template-columns:1fr}.card{padding:1rem}.foto-mascota{height:auto;max-height:230px}.visor-foto{padding:1vh 1vw}.visor-foto-contenido{padding:.7rem}.visor-foto img{max-height:60vh}}
+
+    /* Diseño visual de catálogo y ficha de mascota */
+    body{background:#f7f7fb;background-image:radial-gradient(circle at 12px 12px,rgba(108,92,231,.07) 2px,transparent 3px);background-size:42px 42px}
+    .grid-cards{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.35rem;align-items:stretch}
+    .grid-cards .slide-mascota{display:flex;min-width:0}
+    .card{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;height:100%;min-width:0;border-radius:16px;box-shadow:0 8px 24px rgba(35,35,60,.12)}
+    .card .galeria-mascota{position:relative;margin:0;background:#f1f1f5}
+    .card .foto-principal,.card .sin-fotografia{width:100%;height:245px;max-height:245px;aspect-ratio:4/3;object-fit:contain;object-position:center;margin:0;border-radius:0;background:#f1eff7}
+    .card .miniaturas-fotos{display:none}
+    .etiqueta-rescate{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:rgba(255,255,255,.94);color:#6c5ce7;border-radius:24px;padding:.45rem .8rem;font-size:.82rem;font-weight:750;box-shadow:0 2px 8px #00000018}
+    .card-contenido{padding:1.1rem 1.15rem .9rem;display:flex;flex-direction:column;flex:1}
+    .card-linea-superior{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#777;font-size:.92rem;margin-bottom:.55rem}
+    .card-nombre{font-size:1.2rem;letter-spacing:.18em;text-transform:uppercase;margin:.15rem 0 .45rem;color:#252a32;font-weight:850}
+    .card-raza{font-weight:750;color:#424b57;margin:0 0 .55rem}
+    .card-meta{color:#7b858e;line-height:1.5;margin:0}
+    .card-personalidad{padding:.75rem 1rem;text-align:center;color:white;font-weight:800;background:#7058df;margin-top:auto}
+    .card-personalidad.gato{background:#7058df}.card-personalidad.perro{background:#f28a3c}
+    .card-acciones{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f0a000}
+    .card-acciones button{border:0;border-radius:0;padding:.9rem .5rem;background:#f5a000;color:#fff;font-weight:800;font-size:.96rem;cursor:pointer}
+    .card-acciones button:hover{filter:brightness(.96)}
+    .card-acciones .btn-favorito{background:#f5a000;color:white;border:0}
+    .ficha-mascota-modal{display:none;position:fixed;inset:0;z-index:2500;background:rgba(22,25,35,.72);padding:2vh 3vw;align-items:center;justify-content:center}
+    .ficha-mascota-modal.visible{display:flex}
+    .ficha-mascota-panel{position:relative;background:#f4f5f8;border-radius:18px;width:min(1500px,96vw);height:min(92vh,950px);overflow:auto;box-shadow:0 20px 70px #0005}
+    .ficha-cerrar{position:sticky;top:10px;float:right;margin:10px 12px -48px 0;z-index:5;border:0;border-radius:50%;width:40px;height:40px;background:#fff;font-size:1.7rem;cursor:pointer;box-shadow:0 2px 10px #0002}
+    .ficha-columnas{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:0;min-height:100%}
+    .ficha-columna{padding:1.5rem;min-width:0}
+    .ficha-columna + .ficha-columna{border-left:1px solid #e5e6eb;background:#fff}
+    .ficha-foto-principal{width:100%;height:320px;object-fit:contain;object-position:center;border-radius:12px;background:#f1eff7;display:block}
+    .ficha-miniaturas{display:flex;gap:.5rem;overflow:auto;padding:.7rem 0}
+    .ficha-miniaturas button{padding:0;border:2px solid transparent;border-radius:8px;background:none;flex:0 0 82px;cursor:pointer}
+    .ficha-miniaturas button.activa{border-color:#7058df}
+    .ficha-miniaturas img{width:78px;height:72px;object-fit:contain;object-position:center;border-radius:6px;background:#f1eff7;display:block}
+    .ficha-historia,.ficha-refugio-card{background:#fff;border-radius:12px;padding:1rem;margin-top:.7rem;box-shadow:0 4px 15px #00000008}
+    .ficha-historia{border-left:5px solid #7058df}
+    .ficha-refugio-card h3,.ficha-historia h3{margin:.2rem 0 .7rem}
+    .ficha-dato{display:flex;justify-content:space-between;gap:1rem;padding:.72rem 0;border-bottom:1px solid #eee;color:#737b84}
+    .ficha-dato strong{color:#303640;text-align:right}
+    .ficha-personalidad{background:#7058df;color:white;border-radius:12px;padding:1.2rem;margin-top:1.2rem}
+    .ficha-acciones{display:grid;gap:.6rem;margin-top:1rem}
+    .ficha-acciones button{width:100%;padding:.9rem;border:0;border-radius:9px;background:#f3a000;color:#fff;font-weight:800;cursor:pointer}
+    .ficha-acciones button.secundario{background:#7058df}
+    @media(max-width:900px){.ficha-columnas{grid-template-columns:1fr 1fr}.ficha-columna:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #e5e6eb}}
+    @media(max-width:600px){.grid-cards{grid-template-columns:1fr}.card .foto-principal,.card .sin-fotografia{height:auto;max-height:260px;aspect-ratio:4/3;object-fit:contain}.ficha-mascota-modal{padding:0}.ficha-mascota-panel{width:100vw;height:100dvh;border-radius:0}.ficha-columnas{grid-template-columns:1fr}.ficha-columna{padding:1rem}.ficha-columna + .ficha-columna,.ficha-columna:last-child{border-left:0;border-top:1px solid #e5e6eb}.ficha-foto-principal{height:auto;max-height:320px;aspect-ratio:4/3;object-fit:contain}.ficha-cerrar{position:fixed;right:8px;top:8px;margin:0}}
+
   </style>
 </head>
 
@@ -432,6 +477,14 @@
 
         <p id="mensajeAdopcion" role="status"></p>
       </form>
+    </div>
+  </div>
+
+
+  <div class="ficha-mascota-modal" id="fichaMascotaModal" aria-hidden="true">
+    <div class="ficha-mascota-panel" role="dialog" aria-modal="true" aria-label="Detalles de la mascota">
+      <button type="button" class="ficha-cerrar" id="cerrarFichaMascota" aria-label="Cerrar">×</button>
+      <div id="contenidoFichaMascota"></div>
     </div>
   </div>
 
@@ -733,81 +786,74 @@
 
     function renderizarTarjetas(lista) {
       const contadorResultados = document.getElementById('contadorResultados');
-      if (contadorResultados) {
-        contadorResultados.textContent = `${lista.length} ${lista.length === 1 ? 'mascota encontrada' : 'mascotas encontradas'}`;
-      }
-
+      if (contadorResultados) contadorResultados.textContent = `${lista.length} ${lista.length === 1 ? 'mascota encontrada' : 'mascotas encontradas'}`;
       if (lista.length === 0) {
-        contenedor.innerHTML = `
-          <div style="grid-column:1/-1;text-align:center;padding:3rem 1rem;">
-            <h2>🐾</h2>
-            <p style="font-size:1.2rem;color:#636e72;">
-              No hay mascotas disponibles con estos filtros.
-            </p>
-          </div>`;
-        totalDiapositivas = 0;
-        indiceCarrusel = 0;
-        actualizarControlesCarrusel();
-        return;
+        contenedor.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:3rem 1rem;"><h2>🐾</h2><p>No hay mascotas disponibles con estos filtros.</p></div>`;
+        totalDiapositivas = 0; indiceCarrusel = 0; actualizarControlesCarrusel(); return;
       }
-
       contenedor.innerHTML = lista.map((m, indice) => {
-        const refugio = obtenerRefugio(m.refugioId);
         const fotos = [...new Set([m.fotografia || m.imagen || m.foto, ...(Array.isArray(m.fotografias) ? m.fotografias : [])].filter(Boolean))].slice(0, 6);
         const esFav = favoritosUsuario.has(String(m.id));
-        return `
-          <div class="slide-mascota" role="group" aria-roledescription="diapositiva" aria-label="Mascota ${indice + 1} de ${lista.length}">
-            <div class="card">
-              ${fotos.length
-                ? `<div class="galeria-mascota" data-galeria="${escaparHTML(m.id)}">
-                     <img class="foto-principal" src="${escaparHTML(fotos[0])}" alt="Fotografía de ${escaparHTML(m.nombre)}" loading="lazy">
-                     ${fotos.length > 1
-                       ? `<div class="miniaturas-fotos">${fotos.map((foto, i) => `<button type="button" class="${i === 0 ? 'activa' : ''}" data-foto="${escaparHTML(foto)}" aria-label="Ver fotografía ${i + 1}"><img src="${escaparHTML(foto)}" alt="Miniatura ${i + 1}" loading="lazy"></button>`).join('')}</div>`
-                       : ''}
-                   </div>`
-                : `<div class="sin-fotografia">${m.especie === 'Gato' ? '🐈' : '🐕'}</div>`}
-
-              <h3>${escaparHTML(m.nombre)}</h3>
-              <p><strong>Especie:</strong> ${escaparHTML(m.especie)}</p>
-              <p><strong>Tamaño:</strong> ${escaparHTML(m.tamano || 'No especificado')}</p>
-              <p><strong>Edad:</strong> ${escaparHTML(m.edadDetalle || m.edad || 'No especificada')}</p>
-              <p class="ubicacion-mascota">📍 ${escaparHTML(obtenerUbicacion(m))}</p>
-
-              <details class="ficha-completa">
-                <summary>Ver ficha completa</summary>
-                <div class="ficha-contenido">
-                  <p><strong>Sexo:</strong> ${escaparHTML(m.sexo || 'No especificado')}</p>
-                  <p><strong>Color:</strong> ${escaparHTML(m.color || 'No especificado')}</p>
-                  <p><strong>Pelaje:</strong> ${escaparHTML(m.pelaje || 'No especificado')}</p>
-                  <p><strong>Salud:</strong> ${escaparHTML(m.estadoSalud || 'No especificado')}</p>
-                  <p><strong>Vacunación:</strong> ${escaparHTML(m.vacunacion || 'No especificado')}</p>
-                  <p><strong>Desparasitación:</strong> ${escaparHTML(m.desparasitacion || 'No especificado')}</p>
-                  <p><strong>Esterilización:</strong> ${escaparHTML(m.esterilizado || 'No especificado')}</p>
-                  <p><strong>Personalidad:</strong> ${escaparHTML(m.personalidad || 'Sin información adicional')}</p>
-                  <p><strong>Requisitos:</strong> ${escaparHTML(m.requisitosAdopcion || 'Consultar con el refugio')}</p>
-                  <p><strong>Refugio:</strong> ${escaparHTML(refugio?.nombre || 'Refugio aliado')}</p>
-                  ${contactosRefugioHTML(refugio)}
-                  ${bloqueApoyoMascotaHTML(m, refugio)}
-                </div>
-              </details>
-
-              <p style="margin-top:.8rem;color:#636e72;font-size:.92rem;">${escaparHTML(m.descripcion || '')}</p>
-
-              <div class="acciones-tarjeta">
-                <button class="btn btn-primary" onclick="abrirModalAdopcion('${escaparHTML(m.id)}')">Solicitar adopción</button>
-                <button type="button" class="btn btn-favorito ${esFav ? 'guardada' : ''}" onclick="alternarFavorito('${escaparHTML(m.id)}', this)">${esFav ? '♥ Guardada' : '♡ Favorito'}</button>
-              </div>
+        const especie = String(m.especie || '').toLowerCase();
+        const personalidad = m.personalidad || (especie === 'gato' ? 'Cariñoso' : 'Amigable');
+        const raza = m.raza || m.tipoRaza || m.razaTipo || m.color || (especie === 'gato' ? 'Gato doméstico' : 'Mestizo / criollo');
+        const etiqueta = m.historiaRescate || m.origenRescate || m.etiquetaRescate || 'En adopción';
+        return `<div class="slide-mascota" role="group" aria-label="Mascota ${indice + 1} de ${lista.length}">
+          <article class="card">
+            <div class="galeria-mascota" data-galeria="${escaparHTML(m.id)}">
+              ${fotos.length ? `<img class="foto-principal" src="${escaparHTML(fotos[0])}" alt="Fotografía de ${escaparHTML(m.nombre)}" loading="lazy">` : `<div class="sin-fotografia">${especie === 'gato' ? '🐈' : '🐕'}</div>`}
+              <span class="etiqueta-rescate">${escaparHTML(etiqueta)}</span>
             </div>
-          </div>`;
+            <div class="card-contenido">
+              <div class="card-linea-superior"><span>${escaparHTML(m.especie || 'Mascota')} en adopción</span><span aria-hidden="true">♥</span></div>
+              <h3 class="card-nombre">${escaparHTML(m.nombre || 'Sin nombre')}</h3>
+              <p class="card-raza">${escaparHTML(raza)}</p>
+              <p class="card-meta">${escaparHTML(m.sexo || 'Sexo no especificado')}, ${escaparHTML(m.edadDetalle || m.edad || 'Edad no especificada')}, ${escaparHTML(m.tamano || 'Tamaño no especificado')}<br>${escaparHTML(obtenerUbicacion(m))}</p>
+            </div>
+            <div class="card-personalidad ${especie === 'gato' ? 'gato' : 'perro'}">${especie === 'gato' ? '🐱' : '🐾'} &nbsp; ${escaparHTML(personalidad)}</div>
+            <div class="card-acciones">
+              <button type="button" onclick="abrirFichaMascota('${escaparHTML(m.id)}')">Ver más</button>
+              <button type="button" onclick="abrirModalAdopcion('${escaparHTML(m.id)}')">Adóptame</button>
+            </div>
+          </article>
+        </div>`;
       }).join('');
-
-      totalDiapositivas = lista.length;
-      indiceCarrusel = 0;
-      actualizarControlesCarrusel();
-      if (vistaActual === 'carrusel') {
-        requestAnimationFrame(() => irADiapositiva(0));
-      }
+      totalDiapositivas = lista.length; indiceCarrusel = 0; actualizarControlesCarrusel();
+      if (vistaActual === 'carrusel') requestAnimationFrame(() => irADiapositiva(0));
     }
+
+    function abrirFichaMascota(id) {
+      const m = todasLasMascotas.find(x => String(x.id) === String(id));
+      if (!m) return;
+      const refugio = obtenerRefugio(m.refugioId);
+      const fotos = [...new Set([m.fotografia || m.imagen || m.foto, ...(Array.isArray(m.fotografias) ? m.fotografias : [])].filter(Boolean))];
+      const principal = fotos[0] || '';
+      const raza = m.raza || m.tipoRaza || m.razaTipo || m.color || 'No especificada';
+      const requisitos = Array.isArray(m.requisitosAdopcion) ? m.requisitosAdopcion : String(m.requisitosAdopcion || '').split(/[\n;]+/).filter(Boolean);
+      const dato = (label, value) => `<div class="ficha-dato"><span>${label}</span><strong>${escaparHTML(value || 'No especificado')}</strong></div>`;
+      document.getElementById('contenidoFichaMascota').innerHTML = `<div class="ficha-columnas">
+        <section class="ficha-columna">
+          ${principal ? `<img class="ficha-foto-principal" id="fotoFichaPrincipal" src="${escaparHTML(principal)}" alt="${escaparHTML(m.nombre)}">` : `<div class="ficha-foto-principal" style="display:grid;place-items:center;font-size:5rem">${m.especie === 'Gato' ? '🐈' : '🐕'}</div>`}
+          ${fotos.length > 1 ? `<div class="ficha-miniaturas">${fotos.map((f,i)=>`<button type="button" class="${i===0?'activa':''}" data-ficha-foto="${escaparHTML(f)}"><img src="${escaparHTML(f)}" alt="Foto ${i+1}"></button>`).join('')}</div>` : ''}
+          <div class="ficha-historia"><span>🐾 ${escaparHTML(m.historiaRescate || m.origenRescate || 'En adopción')}</span><h3>📖 Su historia</h3><p>${escaparHTML(m.historia || m.historiaRescate || m.descripcion || 'El refugio aún no ha agregado una historia para esta mascota.')}</p></div>
+        </section>
+        <section class="ficha-columna">
+          <h2 style="margin:.3rem 0">${escaparHTML(m.nombre)}</h2><p>${escaparHTML(m.especie)} en adopción</p><h3>${escaparHTML(raza)}</h3><p>${escaparHTML(m.personalidad || 'Personalidad por conocer')}</p>
+          ${dato('Género',m.sexo)}${dato('Edad',m.edadDetalle || m.edad)}${dato('Tamaño',m.tamano)}${dato('Color',m.color)}${dato('Pelaje',m.pelaje)}${dato('Localización',obtenerUbicacion(m))}
+          <div class="ficha-historia"><strong>Salud y cuidados</strong>${dato('Estado de salud',m.estadoSalud)}${dato('Vacunación',m.vacunacion)}${dato('Desparasitación',m.desparasitacion)}${dato('Esterilización',m.esterilizado)}</div>
+          <div class="ficha-personalidad"><h3>🐾 ${escaparHTML(m.personalidad || 'Conoce su personalidad')}</h3><p>${escaparHTML(m.descripcion || 'Conoce a esta mascota y pregunta al refugio por más información.')}</p></div>
+          <div class="ficha-acciones"><button type="button" onclick="cerrarFichaMascota();abrirModalAdopcion('${escaparHTML(m.id)}')">Adóptame</button><button type="button" class="secundario" onclick="location.href='productos.html'">Productos recomendados para él/ella</button><button type="button" onclick="alternarFavorito('${escaparHTML(m.id)}',this)">♥ Agregar a favoritos</button></div>
+        </section>
+        <aside class="ficha-columna">
+          <div class="ficha-refugio-card"><h3>Información del refugio</h3><p><strong>Nombre:</strong> ${escaparHTML(refugio?.nombre || 'Refugio aliado')}</p><p><strong>Asociación:</strong> ${escaparHTML(refugio?.asociacion || refugio?.responsable || 'No especificada')}</p><p><strong>Email:</strong> ${escaparHTML(refugio?.correoContacto || refugio?.correo || 'No publicado')}</p><h4>Requisitos de adopción:</h4>${requisitos.length ? `<ul>${requisitos.map(r=>`<li>${escaparHTML(r)}</li>`).join('')}</ul>` : `<p>${escaparHTML(m.requisitosAdopcion || 'Consultar directamente con el refugio.')}</p>`}${contactosRefugioHTML(refugio)}</div>
+          <div class="ficha-personalidad"><h3>🐾 ${escaparHTML(m.personalidad || 'Conóceme')}</h3><p>${escaparHTML(m.descripcion || 'Estoy esperando una familia que me dé un hogar.')}</p></div>
+          ${bloqueApoyoMascotaHTML(m,refugio)}
+        </aside>
+      </div>`;
+      const modalFicha = document.getElementById('fichaMascotaModal');
+      modalFicha.classList.add('visible'); modalFicha.setAttribute('aria-hidden','false');
+    }
+    function cerrarFichaMascota(){const el=document.getElementById('fichaMascotaModal');el.classList.remove('visible');el.setAttribute('aria-hidden','true');}
 
     function obtenerEdadMeses(m) {
       if (m.edadMesesTotal !== undefined && m.edadMesesTotal !== null && Number.isFinite(Number(m.edadMesesTotal))) {
@@ -941,6 +987,13 @@
       }
     });
 
+    document.getElementById('cerrarFichaMascota').addEventListener('click', cerrarFichaMascota);
+    document.getElementById('fichaMascotaModal').addEventListener('click', e => { if (e.target.id === 'fichaMascotaModal') cerrarFichaMascota(); });
+    document.getElementById('contenidoFichaMascota').addEventListener('click', e => {
+      const btn=e.target.closest('[data-ficha-foto]'); if(!btn) return;
+      const img=document.getElementById('fotoFichaPrincipal'); if(img) img.src=btn.dataset.fichaFoto;
+      document.querySelectorAll('.ficha-miniaturas button').forEach(b=>b.classList.toggle('activa',b===btn));
+    });
     document.getElementById('cerrarModal').addEventListener('click', cerrarModalAdopcion);
     modal.addEventListener('click', e => { if (e.target === modal) cerrarModalAdopcion(); });
 
